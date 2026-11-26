@@ -1,0 +1,16 @@
+id: ideator
+lens: craft
+order: 2
+status: writing
+title: The Ideator
+subtitle: How I think, before I build.
+tint: "#5d6b7a"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: researcher, title: "Researcher" }
+  - { id: strategist, title: "Strategist" }
+  - { id: questioner, title: "Questioner" }
+pinned: []

@@ -1,0 +1,54 @@
+id: catalyst
+lens: craft
+order: 4
+status: published
+title: The Catalyst
+subtitle: Changing systems from the outside in.
+tint: "#2f6f73"            # petrol teal
+image: null
+opener: Some problems are too big for any one organisation. You change them by changing how organisations work together.
+
+sections:
+  - id: systems-changer
+    title: Systems Changer
+    story: >-
+      In the UK, with McKinsey, I helped design something the NHS hadn't tried before:
+      one integrated care organisation joining 20+ institutions, 200+ clinicians and half
+      a million patients. [ADD: a clinician who changed your mind, or the meeting where it
+      nearly fell apart.] We went on to set up a shared-services body overseeing about
+      £2 billion of care.
+    belief: Systems don't change because of a slide. They change when people who distrust each other start sharing the work.
+    tags: [Patient, Diplomatic, Determined]
+    artifacts:
+      - work: integrated-care
+    thread: { facet: traveller, section: traveller }
+
+  - id: ecosystem-builder
+    title: Ecosystem Builder
+    story: >-
+      At Samagra the work was rarely one product. It was persuading governments, vendors
+      and institutions — in schools, courts and financial inclusion — to build on shared
+      foundations instead of separate silos. As an independent advisor I carried that into
+      open networks such as [CONFIRM: ONEST]. [ADD: a coalition you held together, and what
+      it cost.]
+    belief: Ecosystems grow on trust and shared rails, not on one player winning.
+    tags: [Collaborative, Fair, Stubborn]
+    artifacts: []
+    thread: { facet: listener, section: confidant }
+
+  - id: public-good-technologist
+    title: Public-Good Technologist
+    story: >-
+      Read Along began with a simple question: can a phone help a child learn to read? It
+      reached 30 million children in 11 languages. At Imagine Worldwide I'm asking it
+      again, harder — for 4 million children in Africa's remotest places, offline, on a
+      tablet that adapts to each child. [ADD: a child, a classroom, a field visit.]
+      Ambitious. Audacious. Possible.
+    belief: The effort is mine to give. The children are why it matters.
+    tags: [Hopeful, Persistent, Humble]
+    artifacts:
+      - work: read-along
+      - work: imagine-fln
+    thread: { facet: anchor, section: father }
+
+pinned: [read-along, bharat-sahaiyak, imagine-fln]

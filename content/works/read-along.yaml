@@ -1,0 +1,11 @@
+id: read-along
+title: "Read Along"
+type: product
+year: 2019
+description: "An AI reading tutor that listens to children read aloud and helps them along — 30M+ children, 11 languages."
+role: "Created and scaled the product; partnered with Google Research on speech models and reading-proficiency scoring."
+facets: [builder, catalyst]
+status: live
+cover: null
+links:
+  - { label: "Read Along", url: https://readalong.google }

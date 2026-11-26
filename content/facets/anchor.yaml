@@ -1,0 +1,16 @@
+id: anchor
+lens: self
+order: 1
+status: writing
+title: The Anchor
+subtitle: Who I belong to.
+tint: "#b7791f"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: father, title: "Father" }
+  - { id: puttar, title: "Puttar (Son)" }
+  - { id: partner, title: "Partner" }
+pinned: []

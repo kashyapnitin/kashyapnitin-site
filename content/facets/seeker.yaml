@@ -1,0 +1,17 @@
+id: seeker
+lens: self
+order: 3
+status: writing
+title: The Seeker
+subtitle: Books, questions, and that I am.
+tint: "#6f7a4f"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: reader, title: "Reader" }
+  - { id: philosopher, title: "Philosopher" }
+  - { id: right-effort, title: "Right Effort" }
+  - { id: that-i-am, title: "That I Am" }
+pinned: []

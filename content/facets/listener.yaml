@@ -1,0 +1,15 @@
+id: listener
+lens: self
+order: 2
+status: writing
+title: The Listener
+subtitle: Holding space for others.
+tint: "#a8645e"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: friend, title: "Friend" }
+  - { id: confidant, title: "Confidant" }
+pinned: []

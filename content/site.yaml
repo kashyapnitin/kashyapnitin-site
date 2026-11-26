@@ -1,0 +1,43 @@
+# Global settings and landing-page copy.
+# Edited by the website-editor skill. See AGENTS.md for the rules.
+
+name: Nitin Kashyap
+domain: kashyapnitin.org
+base: /              # change to /repo-name/ if served from a GitHub Pages project URL
+question: Who am I?
+manifesto: A wandering atom in the soup.
+subline: Many crafts. One question.
+
+intro: >-
+  I've spent 25 years building technology that reaches people at scale — from chip
+  simulators at Texas Instruments, and Google Go and Read Along at Google, to
+  nation-scale public AI at Samagra and sovereign cloud at Krutrim. Today I lead
+  product at Imagine Worldwide, building an offline, adaptive learning platform for
+  4M+ children in the remotest parts of Africa. In between, I photograph, paint,
+  travel — and keep asking who I am.
+
+beliefs:
+  - Do what is right, especially when it is not easy.
+  - Give the work the right effort. Results follow, or they don't — the effort is mine to own.
+  - Build for the person at the end of the line.
+  - Stay curious. Stay a beginner somewhere.
+
+lenses:
+  craft:
+    name: The Craft & Career
+    short: Craft
+  self:
+    name: The Soul & Self
+    short: Self
+
+contact:
+  email: kashyapnitin@gmail.com
+  linkedin: https://www.linkedin.com/in/nitin-kashyap-7573181
+  cv: null          # path under public/, e.g. cv.pdf — use a version WITHOUT the phone number
+  booking: null     # optional calendar link for work enquiries
+
+footer:
+  echo: Still wandering. Still exploring.
+  values: Right effort. Right reasons.
+  gratitude:
+    - Grateful for the people who carried me here.

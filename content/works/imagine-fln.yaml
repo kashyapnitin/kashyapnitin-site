@@ -1,0 +1,12 @@
+id: imagine-fln
+title: "Imagine — next-generation FLN platform"
+type: product
+year: 2026
+description: "An offline, adaptive, contextualised learning platform on Android tablets for 4M+ children in the remotest parts of Africa — aiming to triple learning gains."
+role: "Director of Product, leading the platform's development."
+facets: [catalyst]
+status: in-progress
+cover: null
+links:
+  - { label: "Imagine Worldwide", url: https://www.imagineworldwide.org }
+# TODO: add a public link or case summary when available

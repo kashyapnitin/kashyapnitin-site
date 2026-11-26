@@ -1,0 +1,17 @@
+id: maker
+lens: self
+order: 5
+status: writing
+title: The Maker
+subtitle: Made for its own sake.
+tint: "#b5573a"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: photographer, title: "Photographer" }
+  - { id: painter, title: "Painter" }
+  - { id: author, title: "Author" }
+  - { id: actor, title: "Actor" }
+pinned: []

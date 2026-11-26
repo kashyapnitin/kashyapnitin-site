@@ -1,0 +1,35 @@
+name: Weekly site health check
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays 03:17 UTC (08:47 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Run checks
+        id: run
+        run: |
+          set +e
+          { echo '## Content validation'; npm run -s validate; echo; echo '## External links'; npm run -s links; } > report.md 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          grep -qE '✗' report.md && echo "failed=true" >> "$GITHUB_OUTPUT" || echo "failed=false" >> "$GITHUB_OUTPUT"
+      - name: Open or update the health issue
+        if: steps.run.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="$(printf 'Automated weekly check found problems.\n\n```\n%s\n```' "$(cat report.md)")"
+          n=$(gh issue list --label site-health --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body";
+          else gh label create site-health --color B60205 2>/dev/null; gh issue create --title "Site health: broken or inconsistent content" --label site-health --body "$body"; fi

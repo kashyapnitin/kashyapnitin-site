@@ -1,0 +1,16 @@
+id: leader
+lens: craft
+order: 3
+status: writing
+title: The Leader
+subtitle: Growing people who grow things.
+tint: "#3f4a86"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: org-builder, title: "Org Builder" }
+  - { id: director, title: "Director" }
+  - { id: mentor, title: "Mentor" }
+pinned: []

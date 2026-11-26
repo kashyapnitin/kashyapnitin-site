@@ -1,0 +1,99 @@
+id: forge
+lens: craft
+order: 6
+status: published
+title: The Forge
+subtitle: Where I was shaped.
+tint: "#55585e"            # graphite
+image: null
+layout: timeline           # shorter sections on a vertical timeline
+opener: Ten places, twenty-five years. Not the logos — what each one left in me.
+
+sections:
+  - id: pec
+    title: Punjab Engineering College, Chandigarh
+    when: 1997–2001
+    meta: BE Computer Science. Gold medal; silver medal for my thesis on fuzzy image edge detection.
+    story: >-
+      My thesis was about finding edges in images that aren't sharp. It turned out to be
+      a lesson about most things — people, problems, careers. Very few edges are clean.
+    thread: { facet: maker, section: photographer }
+
+  - id: ti-adobe
+    title: Texas Instruments & Adobe, India
+    when: 2001–2007
+    meta: Engineer → Senior Design Engineer → Computer Scientist. Multi-core simulation at TI; enterprise document security at Adobe.
+    story: >-
+      Promotion came early, but the real lesson was quieter: ownership is doing the
+      unglamorous part well — the migration nobody notices because it caused zero delay.
+
+  - id: iim-calcutta
+    title: IIM Calcutta
+    when: 2005–2006
+    meta: One-year Executive MBA, alongside full-time engineering.
+    story: >-
+      I wrote code by day and learned the language of management by night. It was the
+      first time I realised I didn't have to choose one way of thinking.
+    thread: { facet: seeker, section: reader }
+
+  - id: isb
+    title: Indian School of Business, Hyderabad
+    when: 2007–2008
+    meta: MBA, Strategy & Leadership. Dean's List; Torchbearer award.
+    story: >-
+      ISB taught me that ambition is lighter when it's shared. The awards mattered less
+      than the people I was trying hard alongside.
+
+  - id: mckinsey
+    title: McKinsey & Company, UK
+    when: 2008–2014
+    meta: Senior Engagement Manager, Business Technology Office. 25+ CXO engagements across healthcare, banking and retail.
+    story: >-
+      Structure is a kindness. Clear thinking saves everyone else time — and in
+      healthcare, it can change how half a million people are cared for.
+    thread: { facet: catalyst, section: systems-changer }
+
+  - id: google
+    title: Google, UK & India
+    when: 2015–2023
+    meta: Group Product Manager. Google Go, Read Along, Google Classroom, Google Publisher Tags.
+    story: >-
+      At Google's scale, a small decision touches millions of lives. Scale is a
+      responsibility, not a trophy. Read Along made that personal.
+    thread: { facet: builder, section: product-builder }
+
+  - id: samagra
+    title: Samagra Governance, India
+    when: 2023–2024
+    meta: SVP & Head of Product. Bharat Sah'AI'yak; grew the team from 10 to 40+.
+    story: >-
+      Government moves at the speed of trust. I learned to build trust first and software
+      second — and to measure progress in years, not sprints.
+
+  - id: independent
+    title: Independent Advisory
+    when: 2024–2025
+    meta: "Open-network ecosystem adoption [CONFIRM: ONEST]; AI strategy; workshops that continue today."
+    story: >-
+      Working for myself showed me what I actually value when nobody sets the agenda:
+      problems that matter, people I trust, and time to think.
+
+  - id: krutrim
+    title: Krutrim, India
+    when: 2025–2026
+    meta: VP of Products. Krutrim Cloud and Kruti, India's first multimodal agentic assistant.
+    story: >-
+      Building infrastructure for a nation's AI taught me that conviction and candour must
+      travel together. Big bets need honest reviews.
+
+  - id: imagine
+    title: Imagine Worldwide
+    when: May 2026–present
+    meta: Director of Product, remote from Hyderabad. The next-generation Foundational Literacy & Numeracy platform.
+    story: >-
+      Full circle: back to children learning to read — now in the remotest parts of
+      Africa, at a scale and difficulty I couldn't have taken on twenty years ago.
+      Everything before was preparation.
+    thread: { facet: catalyst, section: public-good-technologist }
+
+pinned: []

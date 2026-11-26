@@ -1,0 +1,16 @@
+id: traveller
+lens: self
+order: 4
+status: writing
+title: The Traveller
+subtitle: Meeting the world on foot.
+tint: "#b08a3e"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: traveller, title: "Traveller" }
+  - { id: explorer, title: "Explorer" }
+  - { id: endurance-and-play, title: "Endurance & Play" }
+pinned: []

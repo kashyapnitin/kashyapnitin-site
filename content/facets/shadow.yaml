@@ -1,0 +1,16 @@
+id: shadow
+lens: self
+order: 6
+status: writing
+title: The Shadow
+subtitle: What I wrestle with, honestly.
+tint: "#5e3a55"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: loner, title: "Loner" }
+  - { id: stubborn, title: "Stubborn" }
+  - { id: complicated, title: "Complicated" }
+pinned: []

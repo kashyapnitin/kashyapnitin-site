@@ -1,0 +1,16 @@
+id: communicator
+lens: craft
+order: 5
+status: writing
+title: The Communicator
+subtitle: Ideas, carried to other minds.
+tint: "#2f5fa8"
+image: null
+opener: null
+sections: []
+# Planned sections — threads may point at these before they are written.
+planned:
+  - { id: speaker, title: "Speaker" }
+  - { id: teacher, title: "Teacher" }
+  - { id: writer, title: "Writer" }
+pinned: []

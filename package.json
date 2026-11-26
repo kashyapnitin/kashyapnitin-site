@@ -1,0 +1,27 @@
+{
+  "name": "kashyapnitin-site",
+  "version": "1.0.0",
+  "description": "Kashyapnitin.org — a living manifesto. Content in /content, built by /scripts.",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs --single",
+    "validate": "node scripts/validate.mjs",
+    "check": "node scripts/validate.mjs && node scripts/build.mjs && node scripts/check-internal.mjs",
+    "links": "node scripts/check-external.mjs",
+    "media": "node scripts/media.mjs",
+    "dev": "node scripts/build.mjs --drafts && node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "marked": "^14.1.4",
+    "sharp": "^0.33.5",
+    "yaml": "^2.9.1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

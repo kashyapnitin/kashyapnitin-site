@@ -1,0 +1,10 @@
+id: krutrim-cloud
+title: "Krutrim Cloud"
+type: product
+year: 2025
+description: "A sovereign, AI-first IaaS + PaaS platform: compute, GPU infrastructure, storage and serverless LLM inference."
+role: "Owned the end-to-end product charter; enabled migration of $50M+ of annual internal workloads."
+facets: [builder]
+status: live
+cover: null
+links: []
