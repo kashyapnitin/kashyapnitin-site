@@ -39,12 +39,12 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const href = (kind, id, sec) => {
     if (single) {
       return {
-        home: '#home', self: '#self', lens: id === 'self' ? '#self' : '#craft', works: '#works', notes: '#notes', now: '#now', contact: '#contact',
+        home: '#home', self: '#self', lens: id === 'self' ? '#self' : '#craft', grid: id === 'self' ? '#self--grid' : '#craft--grid', works: '#works', notes: '#notes', now: '#now', contact: '#contact',
         facet: sec ? `#f-${id}--${sec}` : `#f-${id}`, work: `#w-${id}`, note: `#n-${id}`,
       }[kind];
     }
     return {
-      home: base, self: `${base}self/`, lens: id === 'self' ? `${base}self/#facets` : `${base}#facets`, works: `${base}works/`, notes: `${base}notes/`,
+      home: base, self: `${base}self/`, lens: id === 'self' ? `${base}self/` : base, grid: id === 'self' ? `${base}self/#facets` : `${base}#facets`, works: `${base}works/`, notes: `${base}notes/`,
       now: `${base}now/`, contact: `${base}contact/`,
       facet: `${base}facets/${id}/${sec ? '#' + sec : ''}`, work: `${base}works/${id}/`, note: `${base}notes/${id}/`,
     }[kind];
@@ -102,7 +102,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <div class="foot-row">
     <a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a>
     <a href="${esc(site.contact.linkedin)}" rel="noopener" target="_blank">LinkedIn ↗</a>
-    <a href="${href('lens', otherLens(lens))}" data-lens-link="${otherLens(lens)}">Switch to ${esc(lensName(otherLens(lens)))} →</a>
+    ${['self', 'craft'].map((to) => `<a href="${href('lens', to)}" data-lens-link="${to}" data-to-top data-show-when="${otherLens(to)}"${otherLens(to) === lens ? '' : ' hidden'}>Switch to ${esc(lensName(to))} →</a>`).join('')}
     ${single ? '' : `<a href="${base}rss.xml">RSS</a>`}
   </div>
   <p class="small">Last wandered: ${lastWandered ? monthYear(lastWandered) : '—'}</p>
@@ -159,6 +159,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 <section class="hero band" data-lens="${lens}">
   <div class="hero-texts">${['craft', 'self'].map((l) => heroText(l, lens)).join('')}</div>
   <div class="hero-art">${heroArt()}</div>
+  <a class="next" href="${single ? href('grid', lens) : '#facets'}" data-scroll-grid aria-label="Down to the facets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
 </section>
 <section class="beliefs band"><h2>What I believe</h2><ol>${site.beliefs.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol></section>
 <section class="nowstrip band"><a href="${href('now')}"><b>Now</b> ${e ? esc(monthYear(e.date)) : ''}</a>
@@ -167,7 +168,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 </div>
 <section class="grid-wrap band" id="facets" data-lens="${lens}">
   <div class="switch" role="tablist" aria-label="Choose a lens">
-    ${['craft', 'self'].map((l) => `<a role="tab" data-set-lens="${l}" aria-selected="${lens === l}" href="${href('lens', l)}">${esc(lensName(l))}</a>`).join('\n    ')}
+    ${['craft', 'self'].map((l) => `<a role="tab" data-set-lens="${l}" aria-selected="${lens === l}" href="${href('grid', l)}">${esc(lensName(l))}</a>`).join('\n    ')}
   </div>
   <p class="prompt">Choose a facet. Each takes about three minutes.</p>
   ${['craft', 'self'].map((l) => `<div class="lens-panel" data-lens-panel="${l}"${l === lens ? '' : ' hidden'}>
@@ -222,7 +223,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   </div>
 </section>`).join('');
     return `<nav class="crumb" aria-label="Breadcrumb">
-  <a href="${href('lens', f.lens)}">← Grid</a>
+  <a href="${href('grid', f.lens)}">← Grid</a>
   <span>${esc(lensName(f.lens))} / <b>${esc(f.title)}</b></span>
   <a href="${href('facet', next.id)}">Next: ${esc(next.title)} →</a>
 </nav>

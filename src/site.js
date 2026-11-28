@@ -257,6 +257,7 @@
       $$('[data-hero]', hero).forEach((t) => (t.dataset.hero === lens ? t.removeAttribute('aria-hidden') : t.setAttribute('aria-hidden', 'true')));
     });
     atoms.forEach((a) => a.setMode(lens === 'self' ? 'still' : 'wander', instant));
+    $$('[data-show-when]').forEach((a) => { a.hidden = a.dataset.showWhen !== lens; });
     $$('[data-lens-panel]').forEach((p) => {
       const show = p.dataset.lensPanel === lens;
       if (show && p.hidden) { p.hidden = false; calmEnter(p, 'calm-fade'); armReveal(p); }
@@ -275,9 +276,15 @@
     if (!a || e.metaKey || e.ctrlKey || !gridWrap()) return; // not on the landing page: follow the link
     e.preventDefault();
     const lens = a.dataset.setLens || a.dataset.lensLink;
-    setLens(lens);
-    if (!a.dataset.setLens) toGrid(true);                 // top bar / footer: glide to the grid
+    setLens(lens);                                        // hero text + atom + grid switch in place
+    if (a.hasAttribute('data-to-top')) calmScrollTo(0);   // footer: glide up to watch the change
     if (!single) history.replaceState(null, '', a.getAttribute('href'));
+  });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-scroll-grid]');
+    if (!a || !gridWrap()) return;
+    e.preventDefault();
+    toGrid(true);
   });
   if (!single && gridWrap()) setLens(gridWrap().dataset.lens, true);
   if (!single) {
@@ -314,7 +321,11 @@
       document.title = v.dataset.title;
       $$('[data-nav]').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === v.dataset.section ? 'page' : 'false'));
       const target = sec && $$('[data-sec]', v).find((x) => x.dataset.sec === sec);
-      if (lensRoute) { if (!sameView) window.scrollTo(0, 0); setLens(rawVid, !sameView); requestAnimationFrame(() => toGrid(true)); }
+      if (lensRoute) {
+        if (!sameView) window.scrollTo(0, 0);
+        setLens(rawVid, !sameView);
+        if (sec === 'grid') requestAnimationFrame(() => (sameView ? toGrid(true) : toGrid(false)));
+      }
       else if (target) { if (sameView) calmScrollToEl(target); else target.scrollIntoView(); }
       else if (!sameView) window.scrollTo(0, 0);
       if (vid === 'home' && !lensRoute && !sameView) setLens('craft', true);
