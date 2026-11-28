@@ -29,7 +29,7 @@ mark.todo b{font:600 11px/1 var(--sans);margin-right:.35em}
 i.draft{font:500 12px var(--sans);font-style:normal;border:1px solid var(--line);border-radius:20px;padding:1px 8px;color:var(--muted)}
 
 /* standard motion templates */
-a,button,.lens a,.switch a,.filters button{transition:color var(--t-touch) var(--ease-calm),background-color var(--t-touch) var(--ease-calm),border-color var(--t-touch) var(--ease-calm),text-decoration-color var(--t-touch) var(--ease-calm)}
+a,button,.lens a,.filters button{transition:color var(--t-touch) var(--ease-calm),background-color var(--t-touch) var(--ease-calm),border-color var(--t-touch) var(--ease-calm),text-decoration-color var(--t-touch) var(--ease-calm)}
 @keyframes calm-in{from{opacity:0;transform:translateY(var(--rise))}to{opacity:1;transform:none}}
 @keyframes calm-fade{from{opacity:0}to{opacity:1}}
 .calm-enter{animation:calm-in var(--t-slow) var(--ease-arrive) both}
@@ -38,22 +38,23 @@ html.js .reveal{opacity:0;transform:translateY(var(--rise));transition:opacity v
 html.js .reveal.in{opacity:1;transform:none}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;height:var(--top);padding:0 max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;transition:background-color var(--t-slow) var(--ease-calm),border-color var(--t-slow) var(--ease-calm),color var(--t-slow) var(--ease-calm);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;height:var(--top);padding:0 max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .mark{font:500 20px var(--serif);text-decoration:none;white-space:nowrap}
 .mark span{color:var(--muted)}
 .lens{justify-self:center;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}
-.lens a{font-size:14px;text-decoration:none;padding:6px 14px;border-radius:999px;white-space:nowrap;color:var(--muted)}
+.lens a{font:400 16px/1.2 var(--serif);text-decoration:none;padding:6px 15px;border-radius:999px;white-space:nowrap;color:var(--muted)}
+.lens .short,.lens .dot,.menu-btn{display:none}
 .lens a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .links{display:flex;gap:18px;font-size:14px}
 .links a{text-decoration:none;color:var(--muted)}
 .links a[aria-current=page],.links a:hover{color:var(--ink)}
 
 /* on the landing page the top bar joins the dark hero */
-html.on-landing .top{background:#0b0c0f;border-bottom-color:#22242a;color:#ecebe5;color-scheme:dark}
-html.on-landing .mark span,html.on-landing .links a,html.on-landing .lens a{color:#9a9a94}
-html.on-landing .links a:hover,html.on-landing .links a[aria-current=page]{color:#ecebe5}
-html.on-landing .lens{border-color:#2c2e35}
-html.on-landing .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
+html.on-landing.over-hero .top{background:#0b0c0f;border-bottom-color:#22242a;color:#ecebe5;color-scheme:dark}
+html.on-landing.over-hero .mark span,html.on-landing.over-hero .links a,html.on-landing.over-hero .lens a{color:#9a9a94}
+html.on-landing.over-hero .links a:hover,html.on-landing.over-hero .links a[aria-current=page]{color:#ecebe5}
+html.on-landing.over-hero .lens{border-color:#2c2e35}
+html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
 
 /* landing */
 /* The hero is night-sky dark in every theme: the atom wanders through its soup */
@@ -94,6 +95,10 @@ html.on-landing .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
 .atom .core,.atom .halo{transition:fill var(--t-breath) var(--ease-calm)}
 .atom .orbit,.atom .trails path{transition:stroke var(--t-breath) var(--ease-calm)}
 .atom.still .soup circle{transition:fill var(--t-breath) var(--ease-calm)}
+.atom .streaks{opacity:0;transition:opacity var(--t-breath) var(--ease-calm)}
+.atom.still .streaks{opacity:1}
+.atom .streaks path{fill:none;stroke:#f0d3a2;stroke-width:1;stroke-linecap:round}
+.atom .meteors line{stroke:#fff3dc;stroke-width:1.2;stroke-linecap:round}
 .atom .orbits{animation:spin 14s linear infinite;transform-box:fill-box;transform-origin:center}
 .atom .orbit{fill:none;stroke:#f4f3ee;stroke-width:1.2;opacity:.65;transform:rotate(35deg)}
 .atom .o2{transform:rotate(-35deg)}
@@ -108,9 +113,8 @@ html.on-landing .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
 .nowstrip a{text-decoration:none;font-size:14px;white-space:nowrap}
 .nowstrip p{margin:0;font-size:15px}
 .nowstrip p>span:first-child{display:block;font-size:12px;color:var(--muted);font-weight:600}
-.switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
-.switch a{text-decoration:none;padding:10px 18px;border-radius:999px;font-size:15px;color:var(--muted);min-height:44px;display:flex;align-items:center}
-.switch a[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.grid-title{font:300 clamp(28px,3.4vw,44px)/1.1 var(--serif);margin:0}
+.grid-title span{animation:calm-fade var(--t-calm) var(--ease-calm) both}
 .prompt{color:var(--muted);margin:14px 0 22px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tile{position:relative;display:block;aspect-ratio:5/4;overflow:hidden;border-radius:4px;color:#fff;text-decoration:none;background:#151515}
@@ -234,17 +238,35 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .beliefs li{font-size:clamp(15px,2.15vh,20px);padding-top:10px}
   .nowstrip{padding-block:clamp(10px,1.8vh,18px)}
   .grid-wrap{min-height:calc(100svh - var(--top));display:flex;flex-direction:column;padding-block:clamp(16px,3vh,36px)}
-  .grid-wrap .switch{align-self:flex-start}
   .grid-wrap .prompt{margin:clamp(8px,1.4vh,14px) 0 clamp(10px,1.8vh,18px)}
   .grid{grid-auto-rows:clamp(160px,calc((100svh - var(--top) - 250px) / 2),440px)}
   .grid .tile{aspect-ratio:auto}
   .nowband{margin-top:12px;padding-block:12px}
 }
 @media (max-width:980px){
-  .top{grid-template-columns:auto 1fr;height:auto;padding-block:10px;row-gap:8px;--top:96px}
-  .links{justify-self:end}
-  .lens{grid-column:1/-1;grid-row:2}
-  :root{--top:97px}
+  :root{--top:56px}
+  .top{grid-template-columns:auto 1fr auto;gap:10px}
+  .mark{font-size:19px}
+  .lens{justify-self:end;border:0;padding:0;gap:0;align-items:baseline}
+  .lens .full{display:none}.lens .short,.lens .dot{display:inline}
+  .lens .dot{font-style:normal;color:var(--muted);opacity:.6;padding:0 2px}
+  .lens a{position:relative;font:italic 400 17px/1 var(--serif);padding:12px 6px;border-radius:0;background:none!important}
+  .lens a::after{content:"";position:absolute;left:6px;right:6px;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transition:transform var(--t-calm) var(--ease-calm)}
+  .lens a[data-lens-link=craft]::after{transform-origin:right}.lens a[data-lens-link=self]::after{transform-origin:left}
+  .lens a[aria-current=page]{color:var(--ink)}
+  .lens a[aria-current=page]::after{transform:scaleX(1)}
+  html.on-landing.over-hero .lens a[aria-current=page]{background:none;color:#ecebe5}
+  .menu-btn{display:grid;place-content:center;gap:5px;width:44px;height:44px;margin-right:-10px;border:0;background:none;color:inherit;cursor:pointer}
+  .menu-btn span{display:block;width:18px;height:1px;background:currentColor;transition:transform var(--t-calm) var(--ease-calm)}
+  .top.open .menu-btn span:first-child{transform:translateY(3px) rotate(45deg)}
+  .top.open .menu-btn span:last-child{transform:translateY(-3px) rotate(-45deg)}
+  .links{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:6px max(5vw,16px) 14px;background:inherit;border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity var(--t-calm) var(--ease-calm),transform var(--t-calm) var(--ease-calm),visibility var(--t-calm) step-end}
+  .top{background-color:var(--bg)}
+  .top.open .links{opacity:1;visibility:visible;transform:none;transition:opacity var(--t-calm) var(--ease-calm),transform var(--t-calm) var(--ease-calm),visibility var(--t-calm) step-start}
+  .links a{font:400 20px/1 var(--serif);padding:14px 0;border-top:1px solid var(--line);color:var(--ink)}
+  .links a:first-child{border-top:0}
+  html.on-landing.over-hero .links{border-bottom-color:#22242a}
+  html.on-landing.over-hero .links a{border-top-color:#22242a}
 }
 @media (max-width:820px){
   .hero{grid-template-columns:minmax(0,1fr);min-height:0}

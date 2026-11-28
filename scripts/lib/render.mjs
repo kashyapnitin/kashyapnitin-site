@@ -82,10 +82,10 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     return `<header class="top">
   <a class="mark" href="${href('home')}">${esc(site.domain.replace(/\.[^.]+$/, ''))}<span>${esc(site.domain.match(/\.[^.]+$/)?.[0] || '')}</span></a>
   <nav class="lens" aria-label="Lens">
-    <a data-nav="craft" data-lens-link="craft" href="${href('lens', 'craft')}"${cur('craft')}>${esc(lensName('craft'))}</a>
-    <a data-nav="self" data-lens-link="self" href="${href('lens', 'self')}"${cur('self')}>${esc(lensName('self'))}</a>
+    ${['craft', 'self'].map((l) => `<a data-nav="${l}" data-lens-link="${l}" href="${href('lens', l)}"${cur(l)}><span class="full">${esc(lensName(l))}</span><span class="short">${esc(site.lenses[l].short)}</span></a>`).join('<i class="dot" aria-hidden="true">·</i>')}
   </nav>
-  <nav class="links" aria-label="Site">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-links" aria-label="Menu"><span></span><span></span></button>
+  <nav class="links" id="site-links" aria-label="Site">
     <a data-nav="works" href="${href('works')}"${cur('works')}>Works</a>
     <a data-nav="notes" href="${href('notes')}"${cur('notes')}>Notes</a>
     <a data-nav="now" href="${href('now')}"${cur('now')}>Now</a>
@@ -116,7 +116,9 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
       `<circle cx="${(rnd() * 600).toFixed(1)}" cy="${(rnd() * 600).toFixed(1)}" r="${(0.8 + rnd() ** 2 * 3.4).toFixed(1)}" opacity="${(0.14 + rnd() * 0.42).toFixed(2)}"/>`).join('');
     // The atom's path is generated live in the browser (src/site.js): a random wander across the whole field.
     return `<svg class="atom" viewBox="0 0 600 600" role="img" aria-label="A single atom wandering at random through a field of particles">
+  <g class="streaks"></g>
   <g class="soup">${dots}</g>
+  <g class="meteors"></g>
   <g class="trails"></g>
   <g class="me" transform="translate(300 300)"><circle r="26" class="halo"/><g class="orbits"><ellipse rx="19" ry="6.5" class="orbit"/><ellipse rx="19" ry="6.5" class="orbit o2"/></g><circle r="7.5" class="core"/></g>
 </svg>`;
@@ -170,9 +172,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <p><span>Self</span>${e?.self ? fmt(e.self.split('. ')[0] + '.') : '<span class="muted">Being written.</span>'}</p></section>
 </div>
 <section class="grid-wrap band" id="facets" data-lens="${lens}">
-  <div class="switch" role="tablist" aria-label="Choose a lens">
-    ${['craft', 'self'].map((l) => `<a role="tab" data-set-lens="${l}" aria-selected="${lens === l}" href="${href('grid', l)}">${esc(lensName(l))}</a>`).join('\n    ')}
-  </div>
+  <h2 class="grid-title">${['craft', 'self'].map((l) => `<span data-show-when="${l}"${l === lens ? '' : ' hidden'}>${esc(lensName(l))}</span>`).join('')}</h2>
   <p class="prompt">Choose a facet. Each takes about three minutes.</p>
   ${['craft', 'self'].map((l) => `<div class="lens-panel" data-lens-panel="${l}"${l === lens ? '' : ' hidden'}>
     <div class="grid">${facets.filter((f) => f.lens === l).map(tile).join('')}</div>
@@ -338,14 +338,14 @@ ${past.length ? `<section class="band now-past"><h2>Earlier</h2>${past.map((e) =
 
   function renderPage(p) {
     return `<!DOCTYPE html>
-<html lang="en" data-mode="pages"${p.snap ? ' class="snap"' : ['home', 'self', '404'].includes(p.id) ? ' class="on-landing"' : ''}><head>${head(p.title, desc)}
+<html lang="en" data-mode="pages"${p.snap ? ' class="snap"' : ['home', 'self', '404'].includes(p.id) ? ' class="on-landing over-hero"' : ''}><head>${head(p.title, desc)}
 ${p.id === 'home' ? `<link rel="alternate" type="application/rss+xml" title="Notes" href="${base}rss.xml">` : ''}</head>
 <body>${header(p.section)}<main data-view="${p.id}">${p.html}</main>${footer(p.lens)}${drawer}<script>${js}</script></body></html>`;
   }
 
   function renderSingle() {
     return `<!DOCTYPE html>
-<html lang="en" data-mode="single" class="on-landing"><head>${head(`${site.name} — ${site.question}`, desc)}</head>
+<html lang="en" data-mode="single" class="on-landing over-hero"><head>${head(`${site.name} — ${site.question}`, desc)}</head>
 <body>${header('craft')}
 ${pages.filter((p) => p.id !== 'self').map((p) => `<main data-view="${p.id}" data-title="${esc(p.title)}" data-section="${p.section}"${p.snap ? ' data-snap="1"' : ''}${p.id === 'home' ? '' : ' hidden'}>${p.html}${footer(p.lens)}</main>`).join('\n')}
 ${works.map(workTemplate).join('')}

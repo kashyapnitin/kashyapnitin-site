@@ -144,6 +144,7 @@
   //   while every particle of the soup is born, drifts and dissolves — maya, the impermanent.
   const atomScene = (svg) => {
     const me = $('.me', svg), trails = $('.trails', svg), halo = $('.halo', svg);
+    const streaks = $('.streaks', svg), meteorsG = $('.meteors', svg);
     if (!me || !trails) return null;
     const rand = (a, b) => a + Math.random() * (b - a);
     const dots = $$('.soup circle', svg).map((c) => ({
@@ -171,11 +172,39 @@
         p.setAttribute('d', chunk.length > 1 ? 'M' + chunk.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L') : '');
       });
     };
-    const rebirth = (d, scatter) => {           // a particle is born somewhere, lives a while, drifts
+    // Self: the sky turns slowly around the still atom (the pole star), each star drawing an arc,
+    // like a long-exposure night photograph. Stars are born, trail, and dissolve (maya).
+    const OMEGA = 0.052;                        // rad/s — about two minutes per turn
+    const TRAIL_S = 2.6;                        // seconds of 'exposure' in each arc
+    const rebirth = (d, scatter) => {
       d.life = rand(9, 22); d.age = scatter ? rand(0, d.life) : 0;
-      if (!scatter) { d.x = rand(10, 590); d.y = rand(10, 590); }
-      const a = rand(0, Math.PI * 2), sp = rand(1.5, 5);
-      d.vx = Math.cos(a) * sp; d.vy = Math.sin(a) * sp;
+      if (scatter) { d.r = Math.hypot(d.x - CX, d.y - CY); d.a = Math.atan2(d.y - CY, d.x - CX); }
+      else { d.r = 45 + Math.sqrt(Math.random()) * 280; d.a = rand(0, Math.PI * 2); }
+      d.w = OMEGA * rand(0.85, 1.15);           // slight differences keep it organic
+      if (!d.streak) {
+        d.streak = document.createElementNS(NS, 'path');
+        streaks.appendChild(d.streak);
+      }
+    };
+    const meteors = [];
+    let nextMeteor = 0;
+    const spawnMeteor = (t) => {
+      const ang = rand(0.35, 1.2) * (Math.random() < 0.5 ? 1 : -1) + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1);
+      const len = rand(90, 190), x0 = rand(60, 540), y0 = rand(40, 420);
+      const el = document.createElementNS(NS, 'line');
+      meteorsG.appendChild(el);
+      meteors.push({ el, x0, y0, dx: Math.cos(ang) * len, dy: Math.abs(Math.sin(ang)) * len, t0: t, dur: rand(900, 1400) });
+      nextMeteor = t + rand(5000, 12000);
+    };
+    const stepMeteors = (t) => {
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i], k = (t - m.t0) / m.dur;
+        if (k >= 1) { m.el.remove(); meteors.splice(i, 1); continue; }
+        const head = ease(Math.min(1, k * 1.25)), tail = Math.max(0, ease(Math.min(1, k * 1.25)) - 0.45);
+        m.el.setAttribute('x1', (m.x0 + m.dx * tail).toFixed(1)); m.el.setAttribute('y1', (m.y0 + m.dy * tail).toFixed(1));
+        m.el.setAttribute('x2', (m.x0 + m.dx * head).toFixed(1)); m.el.setAttribute('y2', (m.y0 + m.dy * head).toFixed(1));
+        m.el.setAttribute('stroke-opacity', (0.75 * Math.sin(Math.PI * Math.min(1, k))).toFixed(3));
+      }
     };
     const envelope = (k) => {                   // fade in over the first quarter, out over the last
       const s = (u) => u * u * (3 - 2 * u);
@@ -210,10 +239,19 @@
       for (const d of dots) {
         d.age += dt;
         if (d.age >= d.life) rebirth(d, false);
-        d.x += d.vx * dt; d.y += d.vy * dt;
+        d.a += d.w * dt;
+        d.x = CX + Math.cos(d.a) * d.r; d.y = CY + Math.sin(d.a) * d.r;
+        const op = d.base * 1.3 * envelope(d.age / d.life);
         d.el.setAttribute('cx', d.x.toFixed(1)); d.el.setAttribute('cy', d.y.toFixed(1));
-        d.el.setAttribute('opacity', (d.base * 1.25 * envelope(d.age / d.life)).toFixed(3));
+        d.el.setAttribute('opacity', op.toFixed(3));
+        const span = d.w * Math.min(d.age, TRAIL_S);   // the exposure builds from the star's birth
+        const a0 = d.a - span;
+        d.streak.setAttribute('d', `M${(CX + Math.cos(a0) * d.r).toFixed(1)} ${(CY + Math.sin(a0) * d.r).toFixed(1)}A${d.r.toFixed(1)} ${d.r.toFixed(1)} 0 0 1 ${d.x.toFixed(1)} ${d.y.toFixed(1)}`);
+        d.streak.setAttribute('stroke-opacity', (op * 0.7).toFixed(3));
       }
+      if (!nextMeteor) nextMeteor = t + rand(2500, 6000);
+      if (t > nextMeteor) spawnMeteor(t);
+      stepMeteors(t);
       if (t - lastPt > 70) { if (pts.length > 1) { pts.shift(); drawTrail(); } lastPt = t; } // the trail dissolves
     };
     const step = (t) => {
@@ -234,6 +272,7 @@
         if (instant || reduceMotion) { x = CX; y = CY; pts.length = 0; pts.push([x, y]); drawTrail(); }
       } else {
         halo.setAttribute('r', 26); halo.style.opacity = '';
+        meteors.splice(0).forEach((m) => m.el.remove()); nextMeteor = 0;
         dots.forEach((d) => d.el.setAttribute('opacity', d.base));   // the soup settles (CSS eases it)
         h = rand(0, Math.PI * 2); nextPick = 0; pts.length = 0; pts.push([x, y]);
       }
@@ -247,6 +286,26 @@
     return { setMode };
   };
   const atoms = $$('svg.atom').map(atomScene).filter(Boolean);
+
+  // ---- compact header: menu ----
+  const top = $('.top'), menuBtn = $('.menu-btn');
+  const setMenu = (open) => { if (!top || !menuBtn) return; top.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); };
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => setMenu(!top.classList.contains('open')));
+    document.addEventListener('click', (e) => { if (top.classList.contains('open') && (!e.target.closest('.top') || e.target.closest('.links a'))) setMenu(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  }
+  // ---- the bar is dark only while it sits over the hero ----
+  let toneRaf = 0;
+  const updateTone = () => {
+    toneRaf = 0;
+    const hero = $$('.hero').find((h) => h.offsetParent !== null);
+    const over = !!hero && hero.getBoundingClientRect().bottom > (top ? top.offsetHeight : 60);
+    root.classList.toggle('over-hero', over);
+  };
+  addEventListener('scroll', () => { if (!toneRaf) toneRaf = requestAnimationFrame(updateTone); }, { passive: true });
+  addEventListener('resize', updateTone);
+  updateTone();
 
   // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
@@ -319,6 +378,8 @@
       views.forEach((x) => { x.hidden = x !== v; });
       if (!sameView) { calmEnter(v, 'calm-fade'); armReveal(v); }
       currentView = v;
+      setMenu(false);
+      requestAnimationFrame(updateTone);
       closeDrawer();
       root.classList.toggle('snap', v.dataset.snap === '1');
       root.classList.toggle('on-landing', v.dataset.view === 'home');
