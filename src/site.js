@@ -83,6 +83,69 @@
     secs.forEach((s) => railObs.observe(s));
   };
 
+  // ---- the wandering atom: a random walk across the whole field ----
+  // It drifts toward random waypoints anywhere in the space, on a noisy, never-repeating course,
+  // leaves a fading trail, and briefly lights up the particles it passes.
+  const wander = (svg) => {
+    const me = $('.me', svg);
+    const trails = $('.trails', svg);
+    const dots = $$('.soup circle', svg).map((c) => ({ el: c, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), near: false }));
+    if (!me || !trails) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const SEGS = 8, MAX_PTS = 420, LO = 40, HI = 560;
+    const paths = Array.from({ length: SEGS }, (_, i) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('stroke-opacity', (0.04 + 0.34 * ((i + 1) / SEGS) ** 1.6).toFixed(3));
+      trails.appendChild(p);
+      return p;
+    });
+    const rand = (a, b) => a + Math.random() * (b - a);
+    let x = rand(150, 450), y = rand(150, 450), h = rand(0, Math.PI * 2);
+    let tx = 0, ty = 0, nextPick = 0, prev = 0, lastPt = 0, raf = 0, running = false;
+    const pts = [[x, y]];
+    const pick = (t) => { tx = rand(LO, HI); ty = rand(LO, HI); nextPick = t + rand(5000, 11000); };
+    const place = () => me.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    const drawTrail = () => {
+      const per = Math.ceil(pts.length / SEGS);
+      paths.forEach((p, i) => {
+        const chunk = pts.slice(Math.max(0, i * per - 1), (i + 1) * per);
+        p.setAttribute('d', chunk.length > 1 ? 'M' + chunk.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L') : '');
+      });
+    };
+    const step = (t) => {
+      const dt = Math.min(0.05, (t - (prev || t)) / 1000);
+      prev = t;
+      if (!nextPick || t > nextPick || Math.hypot(tx - x, ty - y) < 30) pick(t);
+      let diff = Math.atan2(ty - y, tx - x) - h;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      h += Math.max(-0.9 * dt, Math.min(0.9 * dt, diff)) + (Math.random() - 0.5) * 2.2 * dt; // steer + wobble
+      const v = 26 + 10 * Math.sin(t / 4100) + 5 * Math.sin(t / 1700);                     // breathing speed
+      x = Math.min(HI + 20, Math.max(LO - 20, x + Math.cos(h) * v * dt));
+      y = Math.min(HI + 20, Math.max(LO - 20, y + Math.sin(h) * v * dt));
+      place();
+      if (t - lastPt > 90) {
+        pts.push([x, y]);
+        if (pts.length > MAX_PTS) pts.shift();
+        drawTrail();
+        for (const d of dots) {
+          const n = Math.hypot(d.x - x, d.y - y) < 34;
+          if (n !== d.near) { d.near = n; d.el.classList.toggle('near', n); }
+        }
+        lastPt = t;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    const start = () => { if (!running) { running = true; prev = 0; raf = requestAnimationFrame(step); } };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+    place();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // stays still, centred-ish
+    if ('IntersectionObserver' in window) {
+      const atomObs = new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? start() : stop())));
+      atomObs.observe(svg);
+    } else start();
+  };
+  $$('svg.atom').forEach(wander);
+
   // ---- single-file preview: hash routing between views ----
   if (single) {
     const views = $$('main[data-view]');
@@ -93,6 +156,7 @@
       views.forEach((x) => { x.hidden = x !== v; });
       closeDrawer();
       root.classList.toggle('snap', v.dataset.snap === '1');
+      root.classList.toggle('on-landing', v.dataset.view === 'home' || v.dataset.view === 'self');
       document.title = v.dataset.title;
       $$('[data-nav]').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === v.dataset.section ? 'page' : 'false'));
       const target = sec && $$('[data-sec]', v).find((x) => x.dataset.sec === sec);

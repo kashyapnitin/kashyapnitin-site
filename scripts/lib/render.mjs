@@ -112,27 +112,13 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const heroArt = () => {
     let s = 7;
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    const dots = Array.from({ length: 90 }, () =>
-      `<circle cx="${(rnd() * 600).toFixed(1)}" cy="${(rnd() * 600).toFixed(1)}" r="${(1 + rnd() * 3.2).toFixed(1)}" opacity="${(0.12 + rnd() * 0.4).toFixed(2)}"/>`).join('');
-    let x = 300, y = 300, a = 0;
-    const pts = [[x, y]];
-    for (let i = 0; i < 46; i++) {
-      a += (rnd() - 0.5) * 1.9;
-      x = Math.min(560, Math.max(40, x + Math.cos(a) * 34));
-      y = Math.min(560, Math.max(40, y + Math.sin(a) * 34));
-      pts.push([x, y]);
-    }
-    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 1; i < pts.length - 1; i++) {
-      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-      d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-    }
-    const [ex, ey] = pts[pts.length - 1];
-    return `<svg class="atom" viewBox="0 0 600 600" role="img" aria-label="A single atom wandering through a field of particles">
+    const dots = Array.from({ length: 150 }, () =>
+      `<circle cx="${(rnd() * 600).toFixed(1)}" cy="${(rnd() * 600).toFixed(1)}" r="${(0.8 + rnd() ** 2 * 3.4).toFixed(1)}" opacity="${(0.14 + rnd() * 0.42).toFixed(2)}"/>`).join('');
+    // The atom's path is generated live in the browser (src/site.js): a random wander across the whole field.
+    return `<svg class="atom" viewBox="0 0 600 600" role="img" aria-label="A single atom wandering at random through a field of particles">
   <g class="soup">${dots}</g>
-  <path class="trail" d="${d}" pathLength="1"/>
-  <g class="me"><animateMotion dur="180s" repeatCount="indefinite" path="${d}" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"/><circle r="24" class="halo"/><circle r="8" class="core"/><ellipse rx="19" ry="6.5" class="orbit"/><ellipse rx="19" ry="6.5" class="orbit o2"/></g>
-  <circle class="me-static" cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="9"/>
+  <g class="trails"></g>
+  <g class="me" transform="translate(300 300)"><circle r="26" class="halo"/><g class="orbits"><ellipse rx="19" ry="6.5" class="orbit"/><ellipse rx="19" ry="6.5" class="orbit o2"/></g><circle r="7.5" class="core"/></g>
 </svg>`;
   };
 
@@ -337,14 +323,14 @@ ${past.length ? `<section class="band now-past"><h2>Earlier</h2>${past.map((e) =
 
   function renderPage(p) {
     return `<!DOCTYPE html>
-<html lang="en" data-mode="pages"${p.snap ? ' class="snap"' : ''}><head>${head(p.title, desc)}
+<html lang="en" data-mode="pages"${p.snap ? ' class="snap"' : ['home', 'self', '404'].includes(p.id) ? ' class="on-landing"' : ''}><head>${head(p.title, desc)}
 ${p.id === 'home' ? `<link rel="alternate" type="application/rss+xml" title="Notes" href="${base}rss.xml">` : ''}</head>
 <body>${header(p.section)}<main data-view="${p.id}">${p.html}</main>${footer(p.lens)}${drawer}<script>${js}</script></body></html>`;
   }
 
   function renderSingle() {
     return `<!DOCTYPE html>
-<html lang="en" data-mode="single"><head>${head(`${site.name} — ${site.question}`, desc)}</head>
+<html lang="en" data-mode="single" class="on-landing"><head>${head(`${site.name} — ${site.question}`, desc)}</head>
 <body>${header('craft')}
 ${pages.map((p) => `<main data-view="${p.id}" data-title="${esc(p.title)}" data-section="${p.section}"${p.snap ? ' data-snap="1"' : ''}${p.id === 'home' ? '' : ' hidden'}>${p.html}${footer(p.lens)}</main>`).join('\n')}
 ${works.map(workTemplate).join('')}
