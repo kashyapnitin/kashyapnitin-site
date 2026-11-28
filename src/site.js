@@ -43,7 +43,7 @@
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
   };
   // Reveal-on-view: standard template for anything that should arrive as it scrolls into sight.
-  const REVEAL = '.beliefs li, .nowstrip p, .grid .tile, .nowband, .sec-copy, .facet-intro h1, .facet-intro .sub, .facet-intro .opener, .wlist li, .nlist li, .now-cur > div, .contact p, .facet-end, .recent p';
+  const REVEAL = '.nowstrip p, .grid .tile, .nowband, .sec-copy, .facet-intro h1, .facet-intro .sub, .facet-intro .opener, .wlist li, .nlist li, .now-cur > div, .contact p, .facet-end, .recent p';
   const revealObs = !reduceMotion && 'IntersectionObserver' in window
     ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' })
     : null;
@@ -252,6 +252,10 @@
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
   const setLens = (lens, instant = false) => {
     $$('.grid-wrap').forEach((g) => { g.dataset.lens = lens; });
+    $$('.beliefs[data-lens]').forEach((b) => {
+      b.dataset.lens = lens;
+      $$('[data-beliefs]', b).forEach((o) => (o.dataset.beliefs === lens ? o.removeAttribute('aria-hidden') : o.setAttribute('aria-hidden', 'true')));
+    });
     $$('.hero').forEach((hero) => {
       hero.dataset.lens = lens;
       $$('[data-hero]', hero).forEach((t) => (t.dataset.hero === lens ? t.removeAttribute('aria-hidden') : t.setAttribute('aria-hidden', 'true')));

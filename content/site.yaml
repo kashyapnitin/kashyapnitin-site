@@ -24,11 +24,16 @@ heroes:
     subline: Everything shimmers. Something stays.   # draft line — replace with your own
     intro: null                                       # optional short paragraph
 
+# Three beliefs per lens; they cross-fade with the hero.
 beliefs:
-  - Do what is right, especially when it is not easy.
-  - Give the work the right effort. Results follow, or they don't — the effort is mine to own.
-  - Build for the person at the end of the line.
-  - Stay curious. Stay a beginner somewhere.
+  craft:
+    - Do what is right, especially when it is not easy.
+    - Give the work the right effort. Results follow, or they don't — the effort is mine to own.
+    - Build for the person at the end of the line.
+  self:
+    - Stay curious. Stay a beginner somewhere.
+    - "[ADD: a second belief for the Soul & Self]"
+    - "[ADD: a third belief for the Soul & Self]"
 
 lenses:
   craft:

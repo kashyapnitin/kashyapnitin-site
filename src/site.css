@@ -100,7 +100,9 @@ html.on-landing .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
 @keyframes spin{to{transform:rotate(360deg)}}
 .beliefs{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.35fr) minmax(0,1fr);gap:24px}
 .beliefs h2{font-size:clamp(26px,3vw,36px)}
-.beliefs ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px}
+.belief-sets{display:grid}
+.beliefs ol{grid-area:1/1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 40px;transition:opacity var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
+.beliefs[data-lens=craft] [data-beliefs=self],.beliefs[data-lens=self] [data-beliefs=craft]{opacity:0;transform:translateY(var(--rise));pointer-events:none}
 .beliefs li{font:300 clamp(19px,1.8vw,23px)/1.35 var(--serif);padding-top:14px;border-top:1px solid var(--ink)}
 .nowstrip{background:var(--soft);display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:baseline;padding-block:22px}
 .nowstrip a{text-decoration:none;font-size:14px;white-space:nowrap}
@@ -228,7 +230,7 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .hero-art{width:min(100%,calc(100svh - var(--top) - 340px));max-height:none}
   .beliefs{grid-template-columns:minmax(0,.2fr) minmax(0,1fr);align-items:start;padding-block:clamp(14px,3vh,34px)}
   .beliefs h2{font-size:clamp(22px,2.8vh,30px)}
-  .beliefs ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px}
+  .beliefs ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px}
   .beliefs li{font-size:clamp(15px,2.15vh,20px);padding-top:10px}
   .nowstrip{padding-block:clamp(10px,1.8vh,18px)}
   .grid-wrap{min-height:calc(100svh - var(--top));display:flex;flex-direction:column;padding-block:clamp(16px,3vh,36px)}
@@ -263,6 +265,7 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .links{gap:12px;font-size:13px}
   .lens a{padding:6px 10px;font-size:13px}
   .beliefs ol{grid-template-columns:minmax(0,1fr)}
+  .beliefs[data-lens=craft] [data-beliefs=self],.beliefs[data-lens=self] [data-beliefs=craft]{display:none}
   .grid{grid-template-columns:minmax(0,1fr)}
   .tile{aspect-ratio:16/10}
   .wlist li{grid-template-columns:48px minmax(0,1fr)}

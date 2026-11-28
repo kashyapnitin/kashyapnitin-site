@@ -31,6 +31,11 @@ if (s.contact?.cv && !fs.existsSync(path.join(ROOT, 'public', s.contact.cv))) er
 if (!s.contact?.cv) warn('content/site.yaml', 'No CV PDF yet (add one WITHOUT the phone number to public/ and set contact.cv)');
 if (/\+?\d[\d\s-]{8,}\d/.test(JSON.stringify(s))) err('content/site.yaml', 'Looks like a phone number — the site must not publish one');
 scanTodos('content/site.yaml', 'intro', s.intro);
+if (s.beliefs && !Array.isArray(s.beliefs)) for (const l of ['craft', 'self']) {
+  const b = s.beliefs[l] || [];
+  if (b.length !== 3) warn('content/site.yaml', `beliefs.${l} has ${b.length} lines (aim for 3)`);
+  b.forEach((x, i) => scanTodos('content/site.yaml', `beliefs.${l} #${i + 1}`, x));
+}
 
 // ---------- facets ----------
 const facetIds = new Set();

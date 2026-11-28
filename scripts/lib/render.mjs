@@ -161,7 +161,10 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <div class="hero-art">${heroArt()}</div>
   <a class="next" href="${single ? href('grid', lens) : '#facets'}" data-scroll-grid aria-label="Down to the facets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
 </section>
-<section class="beliefs band"><h2>What I believe</h2><ol>${site.beliefs.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol></section>
+<section class="beliefs band" data-lens="${lens}"><h2>What I believe</h2><div class="belief-sets">${['craft', 'self'].map((l) => {
+    const list = Array.isArray(site.beliefs) ? (l === 'craft' ? site.beliefs : []) : site.beliefs?.[l] || [];
+    return list.length ? `<ol data-beliefs="${l}"${l === lens ? '' : ' aria-hidden="true"'}>${list.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol>` : '';
+  }).join('')}</div></section>
 <section class="nowstrip band"><a href="${href('now')}"><b>Now</b> ${e ? esc(monthYear(e.date)) : ''}</a>
   <p><span>Craft</span>${e?.craft ? fmt(e.craft.split('. ')[0] + '.') : 'Being written.'}</p>
   <p><span>Self</span>${e?.self ? fmt(e.self.split('. ')[0] + '.') : '<span class="muted">Being written.</span>'}</p></section>
