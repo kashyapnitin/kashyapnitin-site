@@ -6,6 +6,9 @@ COLOUR  near-black ink on clean white; colour belongs only to facets (cool for C
 TYPE    Newsreader for voice and story; Inter for navigation and labels
 LAYOUT  sticky top bar; full-width bands; facet pages snap section by section, plate left, text right
 */
+/* MOTION — one calm language for the whole site (see AGENTS.md §7).
+   Every transition uses these tokens: nothing snaps, nothing hurries. */
+:root{--ease-calm:cubic-bezier(.45,0,.2,1);--ease-arrive:cubic-bezier(.16,.84,.3,1);--t-touch:.5s;--t-calm:.9s;--t-slow:1.4s;--t-breath:2.4s;--rise:14px}
 :root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#0f0f10);--ink:light-dark(#141414,#eeeeea);--muted:light-dark(#686866,#9b9b96);--line:light-dark(#e2e2de,#2a2a2b);--soft:light-dark(#f2f2ef,#18181a);--serif:"Newsreader",Georgia,serif;--sans:"Inter",system-ui,-apple-system,sans-serif;--top:60px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -24,6 +27,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:bal
 mark.todo{background:#fff1a6;color:#4d3b00;padding:0 .3em;border-radius:3px;font:inherit;font-size:.86em}
 mark.todo b{font:600 11px/1 var(--sans);margin-right:.35em}
 i.draft{font:500 12px var(--sans);font-style:normal;border:1px solid var(--line);border-radius:20px;padding:1px 8px;color:var(--muted)}
+
+/* standard motion templates */
+a,button,.lens a,.switch a,.filters button{transition:color var(--t-touch) var(--ease-calm),background-color var(--t-touch) var(--ease-calm),border-color var(--t-touch) var(--ease-calm),text-decoration-color var(--t-touch) var(--ease-calm)}
+@keyframes calm-in{from{opacity:0;transform:translateY(var(--rise))}to{opacity:1;transform:none}}
+@keyframes calm-fade{from{opacity:0}to{opacity:1}}
+.calm-enter{animation:calm-in var(--t-slow) var(--ease-arrive) both}
+.calm-fade{animation:calm-fade var(--t-calm) var(--ease-calm) both}
+html.js .reveal{opacity:0;transform:translateY(var(--rise));transition:opacity var(--t-slow) var(--ease-arrive),transform var(--t-slow) var(--ease-arrive);transition-delay:var(--stagger,0s)}
+html.js .reveal.in{opacity:1;transform:none}
 
 /* top bar */
 .top{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;height:var(--top);padding:0 max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -56,12 +68,12 @@ html.on-landing .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
 .hero mark.todo{background:#5a4a00;color:#fff3b0}
 .hero-art{aspect-ratio:1;max-height:72svh;justify-self:center;width:100%}
 .atom{width:100%;height:100%;display:block;overflow:visible}
-.atom .soup circle{fill:#d9dbe3;transition:opacity 1.2s ease,fill 1.2s ease}
-.atom .soup circle.near{fill:#fff;transition:opacity .25s ease,fill .25s ease}
+.atom .soup circle{fill:#d9dbe3;transition:opacity var(--t-breath) var(--ease-calm),fill var(--t-breath) var(--ease-calm)}
+.atom .soup circle.near{fill:#fff;transition:opacity var(--t-calm) var(--ease-arrive),fill var(--t-calm) var(--ease-arrive)}
 .atom .trails path{fill:none;stroke:#e9e8e2;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 .atom .core{fill:#f4f3ee}
 .atom .halo{fill:#f4f3ee;opacity:.1}
-.atom .orbits{animation:spin 9s linear infinite;transform-box:fill-box;transform-origin:center}
+.atom .orbits{animation:spin 14s linear infinite;transform-box:fill-box;transform-origin:center}
 .atom .orbit{fill:none;stroke:#f4f3ee;stroke-width:1.2;opacity:.65;transform:rotate(35deg)}
 .atom .o2{transform:rotate(-35deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -79,11 +91,11 @@ html.on-landing .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
 .prompt{color:var(--muted);margin:14px 0 22px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tile{position:relative;display:block;aspect-ratio:5/4;overflow:hidden;border-radius:4px;color:#fff;text-decoration:none;background:#151515}
-.ph{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),var(--t) 0,transparent 58%),radial-gradient(circle at 85% 95%,color-mix(in srgb,var(--t) 60%,#000) 0,transparent 55%),#161616;transition:filter .4s ease,transform .4s ease}
+.ph{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),var(--t) 0,transparent 58%),radial-gradient(circle at 85% 95%,color-mix(in srgb,var(--t) 60%,#000) 0,transparent 55%),#161616;transition:filter var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
 .ph span{position:absolute;right:6%;top:-6%;font:300 clamp(120px,16vw,220px)/1 var(--serif);color:#fff;opacity:.07}
 .tile .ph,.tile .photo{filter:grayscale(1) contrast(1.08)}
-.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .4s ease,transform .4s ease}
-.tint{position:absolute;inset:0;background:var(--t);mix-blend-mode:soft-light;opacity:0;transition:opacity .4s ease}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
+.tint{position:absolute;inset:0;background:var(--t);mix-blend-mode:soft-light;opacity:0;transition:opacity var(--t-slow) var(--ease-calm)}
 .cap{position:absolute;inset:auto 0 0 0;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.62));display:grid;gap:2px}
 .cap strong{font:400 clamp(22px,2.2vw,30px)/1.1 var(--serif)}
 .cap em{font-size:14px;opacity:.85;font-style:normal}
@@ -103,7 +115,7 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .crumb{position:sticky;top:var(--top);z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(5vw,16px);font-size:14px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .crumb a{text-decoration:none;white-space:nowrap}.crumb span{color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crumb b{color:var(--ink);font-weight:500}
 .progress{position:sticky;top:calc(var(--top) + 41px);z-index:20;height:2px}
-.progress span{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.progress span{display:block;height:100%;width:0;background:var(--ink);transition:width var(--t-calm) var(--ease-calm)}
 .facet-intro{min-height:calc(100svh - 120px);display:grid;align-content:center;padding:48px max(5vw,16px);background:color-mix(in srgb,var(--t) 13%,var(--bg));scroll-snap-align:start}
 .lensname{color:var(--muted);margin:0 0 10px}
 .facet-intro h1{font-size:clamp(52px,9vw,120px);font-weight:300;letter-spacing:-.02em}
@@ -137,8 +149,8 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 
 /* drawer */
 .drawer{position:fixed;inset:0;z-index:50}
-.drawer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
-.drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(45vw,680px);background:var(--bg);overflow:auto;padding:56px clamp(24px,3vw,44px) 40px;transform:translateX(100%);transition:transform .25s ease;box-shadow:-20px 0 60px rgba(0,0,0,.18)}
+.drawer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity var(--t-calm) var(--ease-calm)}
+.drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(45vw,680px);background:var(--bg);overflow:auto;padding:56px clamp(24px,3vw,44px) 40px;transform:translateX(100%);transition:transform var(--t-calm) var(--ease-calm);box-shadow:-20px 0 60px rgba(0,0,0,.18)}
 .drawer.open .drawer-backdrop{opacity:1}.drawer.open .drawer-panel{transform:none}
 .drawer-close{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:30px;cursor:pointer;border-radius:50%}
 .work h1,.work h2{font-size:clamp(32px,4vw,48px);margin:6px 0 18px}

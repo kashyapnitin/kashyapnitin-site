@@ -54,6 +54,21 @@ and are listed by `npm run validate`. Don't invent URLs — a link checker will 
    `main` (or open a PR) only after he says yes. Pushing to `main` deploys the live site.
 6. Commit message: `content: <what changed>` / `media: …` / `design: …` / `fix: …`.
 
+## 7. Motion — one calm language
+
+The site moves like the wandering atom: unhurried, eased at both ends, never snapping. Every new element uses these templates.
+
+| Use | Template |
+|---|---|
+| Durations | `--t-touch` .5s (hover colour) · `--t-calm` .9s (drawers, panels, progress) · `--t-slow` 1.4s (reveals, tile bloom) · `--t-breath` 2.4s (ambient glows) |
+| Easing | `--ease-calm` for things that move and stop · `--ease-arrive` for things that enter |
+| Something entering the page | add its selector to `REVEAL` in `src/site.js` (fade + 14px rise, siblings staggered 0.12s) |
+| Something appearing on demand | `calmEnter(el)` (rise) or `calmEnter(el, 'calm-fade')` (fade) |
+| Any scroll the site performs | `calmScrollTo(y)` / `calmScrollToEl(el)` — smootherstep curve, 1.4–2.8s by distance, stops instantly if the reader scrolls |
+| Ambient animation | slow (≥ 9s cycles), pauses off-screen, still under reduced motion |
+
+Rules: no raw durations or stock easings (`ease`, `linear`…) in CSS; no native `behavior: 'smooth'`; everything respects `prefers-reduced-motion`. `npm run validate` warns on violations.
+
 ## 6. Commands
 
 ```

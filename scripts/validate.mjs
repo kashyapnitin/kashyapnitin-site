@@ -141,6 +141,19 @@ for (const m of c.media) {
   }
 }
 
+// ---------- motion (AGENTS.md §7: one calm language) ----------
+{
+  const css = fs.readFileSync(path.join(ROOT, 'src/site.css'), 'utf8').split('@media (prefers-reduced-motion')[0];
+  for (const m of css.matchAll(/(transition|animation)\s*:\s*([^;}]*)/g)) {
+    m[2] = m[2].replace(/var\([^)]*\)/g, '');
+    if (/\b\d*\.?\d+m?s\b/.test(m[2]) && !/spin\s/.test(m[2])) warn('src/site.css', `raw duration in "${m[0].slice(0, 70)}" — use the --t-* motion tokens`);
+    if (/\b(ease|ease-in|ease-out|ease-in-out|linear)\b/.test(m[2]) && !/spin\s/.test(m[2])) warn('src/site.css', `stock easing in "${m[0].slice(0, 70)}" — use --ease-calm or --ease-arrive`);
+  }
+  const js = fs.readFileSync(path.join(ROOT, 'src/site.js'), 'utf8');
+  if (/behavior:\s*['"]smooth['"]/.test(js)) warn('src/site.js', "native smooth scroll found — use calmScrollTo / calmScrollToEl");
+  if (!/prefers-reduced-motion/.test(css + fs.readFileSync(path.join(ROOT, 'src/site.css'), 'utf8'))) err('src/site.css', 'missing prefers-reduced-motion block');
+}
+
 // ---------- report ----------
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ errors, warnings, todos }, null, 2));
