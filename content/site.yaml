@@ -2,7 +2,7 @@
 # Edited by the website-editor skill. See AGENTS.md for the rules.
 
 name: Nitin Kashyap
-domain: kashyapnitin.org
+domain: kashyapnitin.com
 base: /              # change to /repo-name/ if served from a GitHub Pages project URL
 question: Who am I?
 manifesto: A wandering atom in the soup.

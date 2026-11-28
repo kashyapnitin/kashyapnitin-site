@@ -17,7 +17,7 @@ const BOT_WALLS = ['linkedin.com'];
 const check = async (url) => {
   for (const method of ['HEAD', 'GET']) {
     try {
-      const res = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'kashyapnitin.org link checker' } });
+      const res = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'kashyapnitin.com link checker' } });
       if (res.ok) return { ok: true, status: res.status };
       if (method === 'GET') return { ok: BOT_WALLS.some((d) => url.includes(d)) && [403, 429, 999].includes(res.status), status: res.status };
     } catch (e) {

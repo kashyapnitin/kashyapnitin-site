@@ -1,4 +1,4 @@
-# AGENTS.md — rules for any agent editing Kashyapnitin.org
+# AGENTS.md — rules for any agent editing Kashyapnitin.com
 
 This repository is Nitin Kashyap's personal website: a living manifesto answering *"Who am I?"*.
 Agents (Claude, via the `website-editor`, `website-media` and `website-qa` skills) keep it current

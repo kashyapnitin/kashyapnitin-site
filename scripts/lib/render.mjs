@@ -80,7 +80,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const header = (section) => {
     const cur = (k) => (section === k ? ' aria-current="page"' : '');
     return `<header class="top">
-  <a class="mark" href="${href('home')}">kashyapnitin<span>.org</span></a>
+  <a class="mark" href="${href('home')}">${esc(site.domain.replace(/\.[^.]+$/, ''))}<span>${esc(site.domain.match(/\.[^.]+$/)?.[0] || '')}</span></a>
   <nav class="lens" aria-label="Lens">
     <a data-nav="craft" href="${href('home')}"${cur('craft')}>${esc(lensName('craft'))}</a>
     <a data-nav="self" href="${href('self')}"${cur('self')}>${esc(lensName('self'))}</a>

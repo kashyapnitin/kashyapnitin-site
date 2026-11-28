@@ -1,4 +1,4 @@
-# Kashyapnitin.org
+# Kashyapnitin.com
 
 *A wandering atom in the soup.* — Nitin Kashyap's personal website: a living manifesto, continuously updated, never finished.
 
@@ -33,7 +33,7 @@ npm run check      # what CI runs
 Push to `main` → GitHub Actions validates, builds and deploys to GitHub Pages.
 A weekly workflow checks every external link and opens an issue if anything is broken or stale.
 
-**First-time setup:** in the repo's *Settings → Pages*, set *Source* to **GitHub Actions**. To use the domain, add `kashyapnitin.org` under *Custom domain* and point your DNS at GitHub Pages (`public/CNAME` is already in place). If you serve from `username.github.io/repo-name/` instead, set `base: /repo-name/` in `content/site.yaml`.
+**First-time setup:** in the repo's *Settings → Pages*, set *Source* to **GitHub Actions**. To use the domain, add `kashyapnitin.com` under *Custom domain* and point your DNS at GitHub Pages (`public/CNAME` is already in place). If you serve from `username.github.io/repo-name/` instead, set `base: /repo-name/` in `content/site.yaml`.
 
 ## Updating by message
 

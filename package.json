@@ -1,7 +1,7 @@
 {
   "name": "kashyapnitin-site",
   "version": "1.0.0",
-  "description": "Kashyapnitin.org — a living manifesto. Content in /content, built by /scripts.",
+  "description": "Kashyapnitin.com — a living manifesto. Content in /content, built by /scripts.",
   "directories": {
     "doc": "docs"
   },
