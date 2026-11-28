@@ -137,25 +137,30 @@
     secs.forEach((s) => railObs.observe(s));
   };
 
-  // ---- the wandering atom: a random walk across the whole field ----
-  // It drifts toward random waypoints anywhere in the space, on a noisy, never-repeating course,
-  // leaves a fading trail, and briefly lights up the particles it passes.
-  const wander = (svg) => {
-    const me = $('.me', svg);
-    const trails = $('.trails', svg);
-    const dots = $$('.soup circle', svg).map((c) => ({ el: c, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), near: false }));
-    if (!me || !trails) return;
+  // ---- the atom: two states of one scene ----
+  // Craft ("wander"): the atom roams the whole field toward random waypoints on a noisy course,
+  //   leaving a fading trail and lighting the particles it passes; the soup is still.
+  // Self ("still"): the atom drifts calmly to the centre and rests, breathing — the eternal —
+  //   while every particle of the soup is born, drifts and dissolves — maya, the impermanent.
+  const atomScene = (svg) => {
+    const me = $('.me', svg), trails = $('.trails', svg), halo = $('.halo', svg);
+    if (!me || !trails) return null;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const dots = $$('.soup circle', svg).map((c) => ({
+      el: c, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), base: +c.getAttribute('opacity') || 0.3,
+      near: false, age: 0, life: 1, vx: 0, vy: 0,
+    }));
     const NS = 'http://www.w3.org/2000/svg';
-    const SEGS = 8, MAX_PTS = 420, LO = 40, HI = 560;
+    const SEGS = 8, MAX_PTS = 420, LO = 40, HI = 560, CX = 300, CY = 300;
     const paths = Array.from({ length: SEGS }, (_, i) => {
       const p = document.createElementNS(NS, 'path');
       p.setAttribute('stroke-opacity', (0.04 + 0.34 * ((i + 1) / SEGS) ** 1.6).toFixed(3));
       trails.appendChild(p);
       return p;
     });
-    const rand = (a, b) => a + Math.random() * (b - a);
     let x = rand(150, 450), y = rand(150, 450), h = rand(0, Math.PI * 2);
     let tx = 0, ty = 0, nextPick = 0, prev = 0, lastPt = 0, raf = 0, running = false;
+    let mode = 'wander', modeT = 0;
     const pts = [[x, y]];
     const pick = (t) => { tx = rand(LO, HI); ty = rand(LO, HI); nextPick = t + rand(5000, 11000); };
     const place = () => me.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
@@ -166,17 +171,25 @@
         p.setAttribute('d', chunk.length > 1 ? 'M' + chunk.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L') : '');
       });
     };
-    const step = (t) => {
-      const dt = Math.min(0.05, (t - (prev || t)) / 1000);
-      prev = t;
+    const rebirth = (d, scatter) => {           // a particle is born somewhere, lives a while, drifts
+      d.life = rand(9, 22); d.age = scatter ? rand(0, d.life) : 0;
+      if (!scatter) { d.x = rand(10, 590); d.y = rand(10, 590); }
+      const a = rand(0, Math.PI * 2), sp = rand(1.5, 5);
+      d.vx = Math.cos(a) * sp; d.vy = Math.sin(a) * sp;
+    };
+    const envelope = (k) => {                   // fade in over the first quarter, out over the last
+      const s = (u) => u * u * (3 - 2 * u);
+      return k < 0.25 ? s(k / 0.25) : k > 0.75 ? s((1 - k) / 0.25) : 1;
+    };
+    const stepWander = (t, dt) => {
+      const ramp = ease(Math.min(1, (t - modeT) / 3500));     // sets off slowly after resting
       if (!nextPick || t > nextPick || Math.hypot(tx - x, ty - y) < 30) pick(t);
       let diff = Math.atan2(ty - y, tx - x) - h;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      h += Math.max(-0.9 * dt, Math.min(0.9 * dt, diff)) + (Math.random() - 0.5) * 2.2 * dt; // steer + wobble
-      const v = 26 + 10 * Math.sin(t / 4100) + 5 * Math.sin(t / 1700);                     // breathing speed
+      h += Math.max(-0.9 * dt, Math.min(0.9 * dt, diff)) + (Math.random() - 0.5) * 2.2 * dt;
+      const v = (26 + 10 * Math.sin(t / 4100) + 5 * Math.sin(t / 1700)) * ramp;
       x = Math.min(HI + 20, Math.max(LO - 20, x + Math.cos(h) * v * dt));
       y = Math.min(HI + 20, Math.max(LO - 20, y + Math.sin(h) * v * dt));
-      place();
       if (t - lastPt > 90) {
         pts.push([x, y]);
         if (pts.length > MAX_PTS) pts.shift();
@@ -187,23 +200,63 @@
         }
         lastPt = t;
       }
+    };
+    const stepStill = (t, dt) => {
+      const k = 1 - Math.exp(-0.9 * dt);                      // glides home, slowing as it nears
+      x += (CX - x) * k; y += (CY - y) * k;
+      const b = 0.5 - 0.5 * Math.cos((2 * Math.PI * (t - modeT)) / 11000); // one breath ≈ 11s
+      halo.setAttribute('r', (26 + 12 * b).toFixed(2));
+      halo.style.opacity = (0.1 + 0.14 * b).toFixed(3);
+      for (const d of dots) {
+        d.age += dt;
+        if (d.age >= d.life) rebirth(d, false);
+        d.x += d.vx * dt; d.y += d.vy * dt;
+        d.el.setAttribute('cx', d.x.toFixed(1)); d.el.setAttribute('cy', d.y.toFixed(1));
+        d.el.setAttribute('opacity', (d.base * 1.25 * envelope(d.age / d.life)).toFixed(3));
+      }
+      if (t - lastPt > 70) { if (pts.length > 1) { pts.shift(); drawTrail(); } lastPt = t; } // the trail dissolves
+    };
+    const step = (t) => {
+      const dt = Math.min(0.05, (t - (prev || t)) / 1000);
+      prev = t;
+      if (mode === 'wander') stepWander(t, dt); else stepStill(t, dt);
+      place();
       raf = requestAnimationFrame(step);
     };
-    const start = () => { if (!running) { running = true; prev = 0; raf = requestAnimationFrame(step); } };
+    const start = () => { if (!running && !reduceMotion) { running = true; prev = 0; raf = requestAnimationFrame(step); } };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
+    const setMode = (m, instant = false) => {
+      if (m === mode && !instant) return;
+      mode = m; modeT = performance.now();
+      svg.classList.toggle('still', m === 'still');
+      if (m === 'still') {
+        dots.forEach((d) => { if (d.near) { d.near = false; d.el.classList.remove('near'); } rebirth(d, true); });
+        if (instant || reduceMotion) { x = CX; y = CY; pts.length = 0; pts.push([x, y]); drawTrail(); }
+      } else {
+        halo.setAttribute('r', 26); halo.style.opacity = '';
+        dots.forEach((d) => d.el.setAttribute('opacity', d.base));   // the soup settles (CSS eases it)
+        h = rand(0, Math.PI * 2); nextPick = 0; pts.length = 0; pts.push([x, y]);
+      }
+      place();
+    };
     place();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // stays still, centred-ish
     if ('IntersectionObserver' in window) {
       const atomObs = new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? start() : stop())));
       atomObs.observe(svg);
     } else start();
+    return { setMode };
   };
-  $$('svg.atom').forEach(wander);
+  const atoms = $$('svg.atom').map(atomScene).filter(Boolean);
 
   // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
-  const setLens = (lens) => {
+  const setLens = (lens, instant = false) => {
     $$('.grid-wrap').forEach((g) => { g.dataset.lens = lens; });
+    $$('.hero').forEach((hero) => {
+      hero.dataset.lens = lens;
+      $$('[data-hero]', hero).forEach((t) => (t.dataset.hero === lens ? t.removeAttribute('aria-hidden') : t.setAttribute('aria-hidden', 'true')));
+    });
+    atoms.forEach((a) => a.setMode(lens === 'self' ? 'still' : 'wander', instant));
     $$('[data-lens-panel]').forEach((p) => {
       const show = p.dataset.lensPanel === lens;
       if (show && p.hidden) { p.hidden = false; calmEnter(p, 'calm-fade'); armReveal(p); }
@@ -226,7 +279,7 @@
     if (!a.dataset.setLens) toGrid(true);                 // top bar / footer: glide to the grid
     if (!single) history.replaceState(null, '', a.getAttribute('href'));
   });
-  if (!single && gridWrap()) setLens(gridWrap().dataset.lens);
+  if (!single && gridWrap()) setLens(gridWrap().dataset.lens, true);
   if (!single) {
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href*="#"]');
@@ -261,10 +314,10 @@
       document.title = v.dataset.title;
       $$('[data-nav]').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === v.dataset.section ? 'page' : 'false'));
       const target = sec && $$('[data-sec]', v).find((x) => x.dataset.sec === sec);
-      if (lensRoute) { if (!sameView) window.scrollTo(0, 0); setLens(rawVid); requestAnimationFrame(() => toGrid(true)); }
+      if (lensRoute) { if (!sameView) window.scrollTo(0, 0); setLens(rawVid, !sameView); requestAnimationFrame(() => toGrid(true)); }
       else if (target) { if (sameView) calmScrollToEl(target); else target.scrollIntoView(); }
       else if (!sameView) window.scrollTo(0, 0);
-      if (vid === 'home' && !lensRoute) setLens('craft');
+      if (vid === 'home' && !lensRoute && !sameView) setLens('craft', true);
       if (vid !== 'home') $$('.top [data-lens-link]').forEach((a) => a.setAttribute('aria-current', a.dataset.lensLink === v.dataset.section ? 'page' : 'false'));
     };
     addEventListener('hashchange', show);

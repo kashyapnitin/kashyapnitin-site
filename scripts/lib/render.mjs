@@ -138,18 +138,26 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
       <p>${text ? fmt(text) : '<span class="muted">Being written.</span>'}</p><a href="${href('now')}">All of Now →</a></section>`;
   };
 
+  // Each lens has its own hero text; both are rendered and cross-fade when the lens changes.
+  const heroText = (l, lens) => {
+    const h = l === 'craft' ? { manifesto: site.manifesto, subline: site.subline, intro: site.intro } : site.heroes?.[l];
+    if (!h?.manifesto) return '';
+    const tag = l === lens ? 'h1' : 'p';
+    return `<div class="hero-text" data-hero="${l}"${l === lens ? '' : ' aria-hidden="true"'}>
+    <p class="who">${esc(site.name)} — <em>${esc(site.question)}</em></p>
+    <${tag} class="manifesto">${esc(h.manifesto)}</${tag}>
+    ${h.subline ? `<p class="sub">${esc(h.subline)}</p>` : ''}
+    ${h.intro ? `<p class="intro">${fmt(h.intro)}</p>` : ''}
+  </div>`;
+  };
+
   const landing = (lens) => {
     const latestWork = works.find((w) => w.status !== 'archived') || works[0];
     const latestNote = notes[0];
     const e = now.entries[0];
     return `<div class="first">
-<section class="hero band">
-  <div class="hero-text">
-    <p class="who">${esc(site.name)} — <em>${esc(site.question)}</em></p>
-    <h1>${esc(site.manifesto)}</h1>
-    <p class="sub">${esc(site.subline)}</p>
-    <p class="intro">${fmt(site.intro)}</p>
-  </div>
+<section class="hero band" data-lens="${lens}">
+  <div class="hero-texts">${['craft', 'self'].map((l) => heroText(l, lens)).join('')}</div>
   <div class="hero-art">${heroArt()}</div>
 </section>
 <section class="beliefs band"><h2>What I believe</h2><ol>${site.beliefs.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol></section>
