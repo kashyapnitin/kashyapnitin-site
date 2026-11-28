@@ -146,21 +146,50 @@
   };
   $$('svg.atom').forEach(wander);
 
+  // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
+  const setLens = (lens) => {
+    $$('.grid-wrap').forEach((g) => { g.dataset.lens = lens; });
+    $$('[data-lens-panel]').forEach((p) => { p.hidden = p.dataset.lensPanel !== lens; });
+    $$('[data-set-lens]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.setLens === lens)));
+    $$('.top [data-lens-link]').forEach((a) => a.setAttribute('aria-current', a.dataset.lensLink === lens ? 'page' : 'false'));
+  };
+  const toGrid = (smooth = true) => {
+    const g = gridWrap();
+    if (g) g.scrollIntoView({ behavior: smooth && !reduceMotion ? 'smooth' : 'auto', block: 'start' });
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-set-lens], [data-lens-link]');
+    if (!a || e.metaKey || e.ctrlKey || !gridWrap()) return; // not on the landing page: follow the link
+    e.preventDefault();
+    const lens = a.dataset.setLens || a.dataset.lensLink;
+    setLens(lens);
+    if (!a.dataset.setLens) toGrid(true);                 // top bar / footer: glide to the grid
+    if (!single) history.replaceState(null, '', a.getAttribute('href'));
+  });
+  if (!single && gridWrap()) setLens(gridWrap().dataset.lens);
+
   // ---- single-file preview: hash routing between views ----
   if (single) {
     const views = $$('main[data-view]');
     const show = () => {
       const h = decodeURIComponent(location.hash.slice(1)) || 'home';
-      const [vid, sec] = h.split('--');
+      const [rawVid, sec] = h.split('--');
+      const lensRoute = rawVid === 'craft' || rawVid === 'self';
+      const vid = lensRoute ? 'home' : rawVid;
       const v = views.find((x) => x.dataset.view === vid) || views[0];
       views.forEach((x) => { x.hidden = x !== v; });
       closeDrawer();
       root.classList.toggle('snap', v.dataset.snap === '1');
-      root.classList.toggle('on-landing', v.dataset.view === 'home' || v.dataset.view === 'self');
+      root.classList.toggle('on-landing', v.dataset.view === 'home');
       document.title = v.dataset.title;
       $$('[data-nav]').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === v.dataset.section ? 'page' : 'false'));
       const target = sec && $$('[data-sec]', v).find((x) => x.dataset.sec === sec);
-      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      if (lensRoute) { window.scrollTo(0, 0); setLens(rawVid); requestAnimationFrame(() => toGrid(true)); }
+      else if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      if (vid === 'home' && !lensRoute) setLens('craft');
+      if (vid !== 'home') $$('.top [data-lens-link]').forEach((a) => a.setAttribute('aria-current', a.dataset.lensLink === v.dataset.section ? 'page' : 'false'));
     };
     addEventListener('hashchange', show);
     show();

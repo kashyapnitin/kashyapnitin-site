@@ -39,12 +39,12 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const href = (kind, id, sec) => {
     if (single) {
       return {
-        home: '#home', self: '#self', works: '#works', notes: '#notes', now: '#now', contact: '#contact',
+        home: '#home', self: '#self', lens: id === 'self' ? '#self' : '#craft', works: '#works', notes: '#notes', now: '#now', contact: '#contact',
         facet: sec ? `#f-${id}--${sec}` : `#f-${id}`, work: `#w-${id}`, note: `#n-${id}`,
       }[kind];
     }
     return {
-      home: base, self: `${base}self/`, works: `${base}works/`, notes: `${base}notes/`,
+      home: base, self: `${base}self/`, lens: id === 'self' ? `${base}self/#facets` : `${base}#facets`, works: `${base}works/`, notes: `${base}notes/`,
       now: `${base}now/`, contact: `${base}contact/`,
       facet: `${base}facets/${id}/${sec ? '#' + sec : ''}`, work: `${base}works/${id}/`, note: `${base}notes/${id}/`,
     }[kind];
@@ -82,8 +82,8 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     return `<header class="top">
   <a class="mark" href="${href('home')}">${esc(site.domain.replace(/\.[^.]+$/, ''))}<span>${esc(site.domain.match(/\.[^.]+$/)?.[0] || '')}</span></a>
   <nav class="lens" aria-label="Lens">
-    <a data-nav="craft" href="${href('home')}"${cur('craft')}>${esc(lensName('craft'))}</a>
-    <a data-nav="self" href="${href('self')}"${cur('self')}>${esc(lensName('self'))}</a>
+    <a data-nav="craft" data-lens-link="craft" href="${href('lens', 'craft')}"${cur('craft')}>${esc(lensName('craft'))}</a>
+    <a data-nav="self" data-lens-link="self" href="${href('lens', 'self')}"${cur('self')}>${esc(lensName('self'))}</a>
   </nav>
   <nav class="links" aria-label="Site">
     <a data-nav="works" href="${href('works')}"${cur('works')}>Works</a>
@@ -102,7 +102,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <div class="foot-row">
     <a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a>
     <a href="${esc(site.contact.linkedin)}" rel="noopener" target="_blank">LinkedIn ↗</a>
-    <a href="${href(otherLens(lens) === 'self' ? 'self' : 'home')}">Switch to ${esc(lensName(otherLens(lens)))} →</a>
+    <a href="${href('lens', otherLens(lens))}" data-lens-link="${otherLens(lens)}">Switch to ${esc(lensName(otherLens(lens)))} →</a>
     ${single ? '' : `<a href="${base}rss.xml">RSS</a>`}
   </div>
   <p class="small">Last wandered: ${lastWandered ? monthYear(lastWandered) : '—'}</p>
@@ -142,7 +142,8 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const latestWork = works.find((w) => w.status !== 'archived') || works[0];
     const latestNote = notes[0];
     const e = now.entries[0];
-    return `<section class="hero band">
+    return `<div class="first">
+<section class="hero band">
   <div class="hero-text">
     <p class="who">${esc(site.name)} — <em>${esc(site.question)}</em></p>
     <h1>${esc(site.manifesto)}</h1>
@@ -155,14 +156,16 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 <section class="nowstrip band"><a href="${href('now')}"><b>Now</b> ${e ? esc(monthYear(e.date)) : ''}</a>
   <p><span>Craft</span>${e?.craft ? fmt(e.craft.split('. ')[0] + '.') : 'Being written.'}</p>
   <p><span>Self</span>${e?.self ? fmt(e.self.split('. ')[0] + '.') : '<span class="muted">Being written.</span>'}</p></section>
-<section class="grid-wrap band" id="facets">
+</div>
+<section class="grid-wrap band" id="facets" data-lens="${lens}">
   <div class="switch" role="tablist" aria-label="Choose a lens">
-    <a role="tab" aria-selected="${lens === 'craft'}" href="${href('home')}">${esc(lensName('craft'))}</a>
-    <a role="tab" aria-selected="${lens === 'self'}" href="${href('self')}">${esc(lensName('self'))}</a>
+    ${['craft', 'self'].map((l) => `<a role="tab" data-set-lens="${l}" aria-selected="${lens === l}" href="${href('lens', l)}">${esc(lensName(l))}</a>`).join('\n    ')}
   </div>
   <p class="prompt">Choose a facet. Each takes about three minutes.</p>
-  <div class="grid">${facets.filter((f) => f.lens === lens).map(tile).join('')}</div>
-  ${nowBand(lens)}
+  ${['craft', 'self'].map((l) => `<div class="lens-panel" data-lens-panel="${l}"${l === lens ? '' : ' hidden'}>
+    <div class="grid">${facets.filter((f) => f.lens === l).map(tile).join('')}</div>
+    ${nowBand(l)}
+  </div>`).join('\n  ')}
 </section>
 <section class="recent band">
   ${latestWork ? `<p><span>Recently made</span><a href="${href('work', latestWork.id)}">${esc(latestWork.title)}</a></p>` : ''}
@@ -211,7 +214,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   </div>
 </section>`).join('');
     return `<nav class="crumb" aria-label="Breadcrumb">
-  <a href="${href(f.lens === 'craft' ? 'home' : 'self')}">← Grid</a>
+  <a href="${href('lens', f.lens)}">← Grid</a>
   <span>${esc(lensName(f.lens))} / <b>${esc(f.title)}</b></span>
   <a href="${href('facet', next.id)}">Next: ${esc(next.title)} →</a>
 </nav>
@@ -229,7 +232,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   ${(f.pinned || []).length ? `<h2>Pinned works</h2><ul class="pins">${f.pinned.filter((id) => workById[id]).map((id) => `<li><a href="${href('work', id)}" data-open-work="${esc(id)}">→ ${esc(workById[id].title)}</a></li>`).join('')}</ul>` : ''}
   ${f.id === 'forge' && site.contact.cv && !single ? `<p><a href="${base}${esc(site.contact.cv)}">Download CV (PDF)</a></p>` : ''}
   ${notes.filter((n) => n.facets.includes(f.id)).slice(0, 3).map((n) => `<p><a href="${href('note', n.slug)}">Note: ${esc(n.title)}</a></p>`).join('')}
-  <p class="end-nav"><a href="${href('facet', next.id)}">Next: ${esc(next.title)} →</a><a href="${href(otherLens(f.lens) === 'self' ? 'self' : 'home')}">Switch to ${esc(lensName(otherLens(f.lens)))} →</a></p>
+  <p class="end-nav"><a href="${href('facet', next.id)}">Next: ${esc(next.title)} →</a><a href="${href('lens', otherLens(f.lens))}">Switch to ${esc(lensName(otherLens(f.lens)))} →</a></p>
 </section>
 ${single ? '' : [...usedWorks].map((id) => workTemplate(workById[id])).join('')}`;
   };
@@ -332,7 +335,7 @@ ${p.id === 'home' ? `<link rel="alternate" type="application/rss+xml" title="Not
     return `<!DOCTYPE html>
 <html lang="en" data-mode="single" class="on-landing"><head>${head(`${site.name} — ${site.question}`, desc)}</head>
 <body>${header('craft')}
-${pages.map((p) => `<main data-view="${p.id}" data-title="${esc(p.title)}" data-section="${p.section}"${p.snap ? ' data-snap="1"' : ''}${p.id === 'home' ? '' : ' hidden'}>${p.html}${footer(p.lens)}</main>`).join('\n')}
+${pages.filter((p) => p.id !== 'self').map((p) => `<main data-view="${p.id}" data-title="${esc(p.title)}" data-section="${p.section}"${p.snap ? ' data-snap="1"' : ''}${p.id === 'home' ? '' : ' hidden'}>${p.html}${footer(p.lens)}</main>`).join('\n')}
 ${works.map(workTemplate).join('')}
 ${drawer}<p class="preview-flag">Prototype preview · placeholder images · <mark class="todo"><b>ADD</b></mark> marks text to write</p>
 <script>${js}</script></body></html>`;
