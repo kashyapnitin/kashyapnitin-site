@@ -101,7 +101,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 
   const footer = (lens = 'craft') => `<footer class="foot band" data-lens="${lens}">
   <p class="echo">${esc(site.footer.echo)}</p>
-  <p class="grat">${esc(site.footer.gratitude?.[0] || '')} <span>${esc(site.footer.values)}</span></p>
+  <p class="grat">${esc(site.footer.gratitude?.[0] || '')}</p>
   <div class="foot-row">
     <a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a>
     <a href="${esc(site.contact.linkedin)}" rel="noopener" target="_blank">LinkedIn ↗</a>
@@ -118,7 +118,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const dots = Array.from({ length: 150 }, () =>
       `<circle cx="${(rnd() * 600).toFixed(1)}" cy="${(rnd() * 600).toFixed(1)}" r="${(0.8 + rnd() ** 2 * 3.4).toFixed(1)}" opacity="${(0.14 + rnd() * 0.42).toFixed(2)}"/>`).join('');
     // The atom's path is generated live in the browser (src/site.js): a random wander across the whole field.
-    return `<svg class="atom" viewBox="0 0 600 600" role="img" aria-label="A single atom wandering at random through a field of particles">
+    return `<svg class="atom" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A single atom wandering at random through a field of particles">
   <g class="streaks"></g>
   <g class="soup">${dots}</g>
   <g class="meteors"></g>
@@ -168,7 +168,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <div class="hero-art">${heroArt()}</div>
   <a class="next" href="${single ? href('grid', lens) : '#facets'}" data-scroll-grid aria-label="Down to the facets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
 </section>
-<section class="beliefs band" data-lens="${lens}"><h2>What I believe</h2><div class="belief-sets">${['craft', 'self'].map((l) => {
+<section class="beliefs band" data-lens="${lens}"><h2>My beliefs</h2><div class="belief-sets">${['craft', 'self'].map((l) => {
     const list = Array.isArray(site.beliefs) ? (l === 'craft' ? site.beliefs : []) : site.beliefs?.[l] || [];
     return list.length ? `<ol data-beliefs="${l}"${l === lens ? '' : ' aria-hidden="true"'}>${list.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol>` : '';
   }).join('')}</div></section>
@@ -314,8 +314,8 @@ ${past.length ? `<section class="band now-past"><h2>Earlier</h2>${past.map((e) =
 
   // ---------- page list ----------
   const pages = [
-    { id: 'home', path: '', title: `${site.name} — ${site.question}`, section: 'craft', lens: 'craft', html: landing('craft') },
-    { id: 'self', path: 'self/', title: `${site.lenses.self.name} — ${site.name}`, section: 'self', lens: 'self', html: landing('self') },
+    { id: 'home', path: '', title: `${site.domain} — ${site.question}`, section: 'craft', lens: 'craft', html: landing('craft') },
+    { id: 'self', path: 'self/', title: `${site.domain} — ${site.heroes?.self?.question || site.lenses.self.name}`, section: 'self', lens: 'self', html: landing('self') },
     ...facets.filter(published).map((f) => ({
       id: `f-${f.id}`, path: `facets/${f.id}/`, title: `${f.title} — ${site.name}`, section: f.lens, lens: f.lens, snap: true, html: facetView(f),
     })),
@@ -348,7 +348,7 @@ ${p.id === 'home' ? `<link rel="alternate" type="application/rss+xml" title="Not
 
   function renderSingle() {
     return `<!DOCTYPE html>
-<html lang="en" data-mode="single" class="on-landing over-hero"><head>${head(`${site.name} — ${site.question}`, desc)}</head>
+<html lang="en" data-mode="single" class="on-landing over-hero"><head>${head(`${site.domain} — ${site.question}`, desc)}</head>
 <body>${header('craft')}
 ${pages.filter((p) => p.id !== 'self').map((p) => `<main data-view="${p.id}" data-title="${esc(p.title)}" data-section="${p.section}"${p.snap ? ' data-snap="1"' : ''}${p.id === 'home' ? '' : ' hidden'}>${p.html}${footer(p.lens)}</main>`).join('\n')}
 ${works.map(workTemplate).join('')}

@@ -4,7 +4,7 @@
 name: Nitin Kashyap
 domain: kashyapnitin.com
 base: /              # change to /repo-name/ if served from a GitHub Pages project URL
-question: Who am I?
+question: Who is Nitin?
 manifesto: A wandering atom in the soup.
 subline: Many crafts. One passion.
 
@@ -20,9 +20,9 @@ intro: >-
 # the atom is still (the eternal) while the soup appears and dissolves around it (maya).
 heroes:
   craft:
-    question: Who am I, professionally?
+    question: Who is Nitin, professionally?
   self:
-    question: Who am I, personally?
+    question: Who is Nitin, personally?
     manifesto: A fragment of the eternal in the impermanent.
     subline: Many dimensions. One question.
     intro: >-
@@ -59,6 +59,5 @@ contact:
 
 footer:
   echo: Still wandering. Still exploring.
-  values: Right reasons. Right attitude. Right effort.
   gratitude:
     - Grateful for the people who carried me here.
