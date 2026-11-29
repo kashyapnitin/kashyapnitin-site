@@ -129,10 +129,17 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 a.tile:hover .ph,a.tile:hover .photo,a.tile:focus-visible .ph,a.tile.lit .ph,a.tile.lit .photo{filter:none;transform:scale(1.03)}
 a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .tile.writing{opacity:.62}
-.nowband{margin-top:14px;border:1px solid var(--line);border-radius:4px;padding:18px 20px;display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:20px;align-items:baseline}
-.nowband h3{font-size:20px}.nowband h3 span{font-size:14px;color:var(--muted);font-family:var(--sans)}
-.nowband p{margin:0}
-.nowband a{font-size:14px;white-space:nowrap}
+.nowcard{--nc-bg:light-dark(#f3ebdd,#1c1611);--nc-ink:light-dark(#3a2c1c,#efe3cf);--nc-dot:#c38a3a;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:8px 28px;align-items:baseline;margin:0 0 14px;padding:clamp(14px,2.2vh,22px) clamp(18px,2vw,26px);border-radius:4px;background:var(--nc-bg);color:var(--nc-ink);transition:background-color var(--t-breath) var(--ease-calm),color var(--t-breath) var(--ease-calm)}
+.nowcard[data-lens=self]{--nc-bg:light-dark(#e6ecf4,#121822);--nc-ink:light-dark(#1f2c3d,#dfe7f2);--nc-dot:#6f8fc0}
+.now-head{margin:0;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.now-head b{font:400 22px/1 var(--serif)}
+.now-head span:last-child{opacity:.7}
+.now-text{margin:0;font:400 clamp(17px,1.5vw,20px)/1.45 var(--serif);max-width:68ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.now-more{font-size:14px;white-space:nowrap;color:inherit}
+.pulse{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--nc-dot,#c38a3a);flex:none}
+.pulse::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--nc-dot,#c38a3a);opacity:0;animation:breathe var(--t-breath) var(--ease-calm) infinite alternate}
+@keyframes breathe{from{opacity:.55;transform:scale(.6)}to{opacity:0;transform:scale(1.5)}}
+.nowstrip .pulse{margin-right:8px;vertical-align:1px}
 .recent{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 48px;padding-block:28px}
 .recent p{margin:0}.recent span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .recent a{font:400 20px var(--serif)}
@@ -215,7 +222,10 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .contact a{overflow-wrap:anywhere}
 
 /* footer */
-.foot{border-top:1px solid var(--line);margin-top:40px}
+.foot{--lo:#a8977f;background:#120e0a;color:#efe6d6;margin-top:40px;transition:background-color var(--t-breath) var(--ease-calm),color var(--t-breath) var(--ease-calm)}
+.foot[data-lens=self]{--lo:#8d99aa;background:#0c1016;color:#e4e9f1}
+.foot a{color:inherit}
+.foot .grat,.foot .small{color:var(--lo)}
 .echo{font:italic 300 clamp(24px,3vw,34px) var(--serif);margin:0 0 6px}
 .grat{color:var(--muted);margin:0 0 20px}.grat span{margin-left:8px}
 .foot-row{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:15px;margin-bottom:12px}
@@ -238,9 +248,8 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .nowstrip{padding-block:clamp(10px,1.8vh,18px)}
   .grid-wrap{min-height:calc(100svh - var(--top));display:flex;flex-direction:column;padding-block:clamp(16px,3vh,36px)}
   .grid-wrap .prompt{margin:clamp(8px,1.4vh,14px) 0 clamp(10px,1.8vh,18px)}
-  .grid{grid-auto-rows:clamp(160px,calc((100svh - var(--top) - 250px) / 2),440px)}
+  .grid{grid-auto-rows:clamp(150px,calc((100svh - var(--top) - 276px) / 2),420px)}
   .grid .tile{aspect-ratio:auto}
-  .nowband{margin-top:12px;padding-block:12px}
 }
 @media (max-width:980px){
   :root{--top:56px}
@@ -275,7 +284,7 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .beliefs{grid-template-columns:minmax(0,1fr)}
   .nowstrip{grid-template-columns:minmax(0,1fr);gap:12px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .nowband{grid-template-columns:minmax(0,1fr);gap:8px}
+  .nowcard{grid-template-columns:minmax(0,1fr)}
   .sec{grid-template-columns:minmax(0,1fr);min-height:0}
   .sec-visual{min-height:42svh}
   .rail{display:none}

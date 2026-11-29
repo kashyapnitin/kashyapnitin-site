@@ -99,7 +99,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 
   const lastWandered = [now.entries[0]?.date, notes[0]?.date].filter(Boolean).sort().pop();
 
-  const footer = (lens = 'craft') => `<footer class="foot band">
+  const footer = (lens = 'craft') => `<footer class="foot band" data-lens="${lens}">
   <p class="echo">${esc(site.footer.echo)}</p>
   <p class="grat">${esc(site.footer.gratitude?.[0] || '')} <span>${esc(site.footer.values)}</span></p>
   <div class="foot-row">
@@ -139,8 +139,10 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const nowBand = (lens) => {
     const e = now.entries[0];
     const text = e?.[lens];
-    return `<section class="nowband"><h3>Now <span>— ${e ? monthYear(e.date) : ''}</span></h3>
-      <p>${text ? fmt(text) : '<span class="muted">Being written.</span>'}</p><a href="${href('now')}">All of Now →</a></section>`;
+    return `<section class="nowcard" data-lens="${lens}" aria-label="Now">
+      <p class="now-head"><span class="pulse" aria-hidden="true"></span><b>Now</b><span>${e ? monthYear(e.date) : ''}</span></p>
+      <p class="now-text">${text ? fmt(text) : '<span class="muted">Being written.</span>'}</p>
+      <a class="now-more" href="${href('now')}">All of Now →</a></section>`;
   };
 
   // Each lens has its own hero text; both are rendered and cross-fade when the lens changes.
@@ -170,7 +172,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const list = Array.isArray(site.beliefs) ? (l === 'craft' ? site.beliefs : []) : site.beliefs?.[l] || [];
     return list.length ? `<ol data-beliefs="${l}"${l === lens ? '' : ' aria-hidden="true"'}>${list.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol>` : '';
   }).join('')}</div></section>
-<section class="nowstrip band"><a href="${href('now')}"><b>Now</b> ${e ? esc(monthYear(e.date)) : ''}</a>
+<section class="nowstrip band"><a href="${href('now')}"><span class="pulse" aria-hidden="true"></span><b>Now</b> ${e ? esc(monthYear(e.date)) : ''}</a>
   <p><span>Craft</span>${e?.craft ? fmt(e.craft.split('. ')[0] + '.') : 'Being written.'}</p>
   <p><span>Self</span>${e?.self ? fmt(e.self.split('. ')[0] + '.') : '<span class="muted">Being written.</span>'}</p></section>
 </div>
@@ -178,8 +180,8 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <h2 class="grid-title">${['craft', 'self'].map((l) => `<span data-show-when="${l}"${l === lens ? '' : ' hidden'}>${esc(lensName(l))}</span>`).join('')}</h2>
   <p class="prompt">Choose a facet. Each takes about three minutes.</p>
   ${['craft', 'self'].map((l) => `<div class="lens-panel" data-lens-panel="${l}"${l === lens ? '' : ' hidden'}>
-    <div class="grid">${facets.filter((f) => f.lens === l).map(tile).join('')}</div>
     ${nowBand(l)}
+    <div class="grid">${facets.filter((f) => f.lens === l).map(tile).join('')}</div>
   </div>`).join('\n  ')}
 </section>
 <section class="recent band">

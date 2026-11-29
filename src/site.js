@@ -290,7 +290,15 @@
   // ---- the handwritten wordmark draws itself: on the first view of a visit, and on every lens change ----
   // One pen: strokes draw in Nitin's pen order, each waiting for the last, and no ink appears ahead of a
   // steady left-to-right front. Loops that curl back (the y) still follow the pen's own path.
-  let wmRaf = 0;
+  let wmRaf = 0, wmFade = null;
+  const redrawWordmark = () => {             // on a lens change: the old signature fades away calmly, then is rewritten
+    const svg = $('.top .wordmark');
+    if (!svg || reduceMotion) return;
+    cancelAnimationFrame(wmRaf);
+    if (wmFade) wmFade.cancel();
+    wmFade = svg.animate([{ opacity: getComputedStyle(svg).opacity }, { opacity: 0 }], { duration: cssTime('--t-calm'), easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+    wmFade.onfinish = () => { drawWordmark(); wmFade.cancel(); wmFade = null; };
+  };
   const drawWordmark = () => {
     const svg = $('.top .wordmark');
     if (!svg || reduceMotion) { root.classList.remove('wm-draw'); return; }
@@ -305,7 +313,8 @@
       for (let l = 0; l <= L + 0.01; l += step) {
         const pt = p.getPointAtLength(Math.min(l, L));
         const tFront = pt.x / FRONT;
-        t = prev ? Math.max(t + Math.hypot(pt.x - prev.x, pt.y - prev.y) / PEN, tFront) : Math.max(tFront, penFree);
+        const pace = 0.22 + 0.78 * ease(Math.min(1, l / 55));   // slow touch-down, then the hand gathers speed
+        t = prev ? Math.max(t + Math.hypot(pt.x - prev.x, pt.y - prev.y) / (PEN * pace), tFront) : Math.max(tFront, penFree);
         ts.push(t); ls.push(Math.min(l, L)); prev = pt;
       }
       penFree = t + 0.04;                               // the pen lifts for a moment between strokes
@@ -315,7 +324,6 @@
     });
     root.classList.remove('wm-draw');
     const T = Math.max(...plans.map((q) => q.ts[q.ts.length - 1]), 0.1);
-    const easeInv = (u) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < u) lo = m; else hi = m; } return (lo + hi) / 2; };
     const drawn = (q, t) => {
       const { ts, ls } = q;
       if (t <= ts[0]) return 0;
@@ -324,12 +332,12 @@
       const k = (t - ts[i - 1]) / ((ts[i] - ts[i - 1]) || 1);
       return ls[i - 1] + k * (ls[i] - ls[i - 1]);
     };
-    const DUR = T * 1000 * 1.15;
+    const DUR = 4600;                                // the whole signature takes the same unhurried time, however it was paced
     let t0 = 0;
     const frame = (now) => {
       if (!t0) t0 = now;
       const u = Math.min(1, Math.max(0, (now - t0 - DELAY) / DUR));
-      const t = u <= 0 ? -1 : easeInv(u) * T;
+      const t = u <= 0 ? -1 : (0.45 * u + 0.55 * ease(u)) * T;   // gently eased: calm start and finish, steady middle
       plans.forEach((q) => { q.p.style.strokeDashoffset = String(q.L - drawn(q, t)); });
       if (u < 1) wmRaf = requestAnimationFrame(frame);
       else plans.forEach((q) => { q.p.style.strokeDasharray = ''; q.p.style.strokeDashoffset = ''; });
@@ -363,9 +371,10 @@
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
   let currentLens = null;
   const setLens = (lens, instant = false) => {
-    if (currentLens && lens !== currentLens && !instant) drawWordmark();
+    if (currentLens && lens !== currentLens && !instant) redrawWordmark();
     currentLens = lens;
     $$('.grid-wrap').forEach((g) => { g.dataset.lens = lens; });
+    $$('.foot[data-lens]').forEach((f) => { f.dataset.lens = lens; });
     $$('.beliefs[data-lens]').forEach((b) => {
       b.dataset.lens = lens;
       $$('[data-beliefs]', b).forEach((o) => (o.dataset.beliefs === lens ? o.removeAttribute('aria-hidden') : o.setAttribute('aria-hidden', 'true')));
@@ -378,8 +387,14 @@
     $$('[data-show-when]').forEach((a) => { a.hidden = a.dataset.showWhen !== lens; });
     $$('[data-lens-panel]').forEach((p) => {
       const show = p.dataset.lensPanel === lens;
-      if (show && p.hidden) { p.hidden = false; calmEnter(p, 'calm-fade'); armReveal(p); }
-      else p.hidden = !show;
+      if (show && p.hidden) {
+        const out = $$('[data-lens-panel]', p.parentElement).find((x) => x !== p && !x.hidden);
+        const reveal = () => { p.hidden = false; if (!instant) calmEnter(p, 'calm-fade'); armReveal(p); };
+        if (out && !instant && !reduceMotion) {
+          const fade = out.animate([{ opacity: 1 }, { opacity: 0 }], { duration: cssTime('--t-calm') * 0.7, easing: 'cubic-bezier(.45,0,.2,1)' });
+          fade.onfinish = () => { out.hidden = true; reveal(); };
+        } else { if (out) out.hidden = true; reveal(); }
+      } else if (!show && !p.hidden && instant) p.hidden = true;
     });
     $$('[data-set-lens]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.setLens === lens)));
     $$('.top [data-lens-link]').forEach((a) => a.setAttribute('aria-current', a.dataset.lensLink === lens ? 'page' : 'false'));
