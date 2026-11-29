@@ -108,6 +108,13 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 .beliefs ol{grid-area:1/1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 40px;transition:opacity var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
 .beliefs[data-lens=craft] [data-beliefs=self],.beliefs[data-lens=self] [data-beliefs=craft]{opacity:0;transform:translateY(var(--rise));pointer-events:none}
 .beliefs li{font:300 clamp(19px,1.8vw,23px)/1.35 var(--serif);padding-top:14px;border-top:1px solid var(--ink)}
+/* section headings carry a deep shade of the current lens */
+:root{--lens-craft:light-dark(#2d4560,#afc0d8);--lens-self:light-dark(#6c4821,#dcbd90)}
+.beliefs h2,.grid-title{color:var(--lens-craft);transition:color var(--t-breath) var(--ease-calm)}
+.beliefs[data-lens=self] h2,.grid-wrap[data-lens=self] .grid-title{color:var(--lens-self)}
+.beliefs li{transition:border-color var(--t-breath) var(--ease-calm)}
+.beliefs[data-lens=craft] li{border-top-color:var(--lens-craft)}
+.beliefs[data-lens=self] li{border-top-color:var(--lens-self)}
 .grid-title{font:300 clamp(28px,3.4vw,44px)/1.1 var(--serif);margin:0}
 .grid-title span{animation:calm-fade var(--t-calm) var(--ease-calm) both}
 .prompt{color:var(--muted);margin:14px 0 22px}
