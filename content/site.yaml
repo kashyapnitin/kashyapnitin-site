@@ -6,15 +6,16 @@ domain: kashyapnitin.com
 base: /              # change to /repo-name/ if served from a GitHub Pages project URL
 question: Who am I?
 manifesto: A wandering atom in the soup.
-subline: Many crafts. One question.
+subline: Many crafts. One passion.
 
 intro: >-
-  I've spent 25 years building technology that reaches people at scale — from chip
-  simulators at Texas Instruments, and Google Go and Read Along at Google, to
-  nation-scale public AI at Samagra and sovereign cloud at Krutrim. Today I lead
-  product at Imagine Worldwide, building an offline, adaptive learning platform for
-  4M+ children in the remotest parts of Africa. In between, I photograph, paint,
-  travel — and keep asking who I am.
+  I've spent 25 years building technology at scale for people — from PDF
+  editing tools at Adobe Systems, to to nation-scale health systems in the UK,
+  making search accessible (Google Go) and helping children learn to read 
+  (Read Along) at Google, to public AI at Samagra and sovereign cloud 
+  at Krutrim. Today I lead product at Imagine Worldwide, building an offline, 
+  adaptive learning platform for 4M+ children in the remotest parts of Africa.
+  Technology should work for those who need it the most.
 
 # The Soul & Self lens has its own hero, the same scene seen from inside:
 # the atom is still (the eternal) while the soup appears and dissolves around it (maya).
@@ -24,19 +25,25 @@ heroes:
   self:
     question: Who am I, personally?
     manifesto: A fragment of the eternal in the impermanent.
-    subline: Everything shimmers. Something stays.   # draft line — replace with your own
-    intro: null                                       # optional short paragraph
+    subline: Many dimensions. One question.  
+    intro: >-
+    Nearly half a century of existence on this rock and like billions before me, I am also 
+    trying to grasp the answers to the eternal questions of "Who am I?" and "What's my purpose?" 
+    Have had the good fortune of travelling to 200+ cities and countries and have been blessed
+    with a loving circle of family & friends. Along the way on thus life-long journey of learning, 
+    exploring and contributing I also love to observe, read, write, listen, draw, photograph, 
+    pause and reflect.
 
 # Three beliefs per lens; they cross-fade with the hero.
 beliefs:
   craft:
-    - Do what is right, especially when it is not easy.
-    - Give the work the right effort. Results follow, or they don't — the effort is mine to own.
-    - Build for the person at the end of the line.
+    - Be Hungry. Be Humble. Be Growth minded.
+    - Start with the question. Live the problem.
+    - The CEO Mindset - Curious, Empathatic, Ownership.
   self:
-    - Stay curious. Stay a beginner somewhere.
-    - "[ADD: a second belief for the Soul & Self]"
-    - "[ADD: a third belief for the Soul & Self]"
+    - Every being is a process - unique, continuous, miraculous.
+    - The universe is an unfathomable and endless interaction of these processes.
+    - The best things in life are the people you meet, the places you have been to and the memories you make.
 
 lenses:
   craft:
@@ -54,6 +61,6 @@ contact:
 
 footer:
   echo: Still wandering. Still exploring.
-  values: Right effort. Right reasons.
+  values: Right reasons. Right attitude. Right effort.
   gratitude:
     - Grateful for the people who carried me here.
