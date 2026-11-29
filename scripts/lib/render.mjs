@@ -130,7 +130,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   // ---------- views ----------
   const tile = (f) => {
     const inner = `${visual(f, f.image, 0)}<span class="tint" style="--t:${esc(f.tint)}"></span>
-      <span class="cap"><strong>${esc(f.title)}</strong><em>${esc(f.subtitle)}</em>${published(f) ? '' : '<small>Being written</small>'}</span>`;
+      <span class="cap"><strong>${esc(f.title)}</strong><em>${esc(f.subtitle)}</em></span>${published(f) ? '' : '<span class="wip" title="Being written"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 4h3.6L18 19H6z"/><path d="M8.6 10h6.8M7.4 14.5h9.2"/><path d="M3.5 19.5h17"/></svg></span>'}`;
     return published(f)
       ? `<a class="tile" href="${href('facet', f.id)}" style="--t:${esc(f.tint)}">${inner}</a>`
       : `<div class="tile writing" style="--t:${esc(f.tint)}" aria-label="${esc(f.title)} — being written">${inner}</div>`;
