@@ -77,10 +77,13 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const otherLens = (l) => (l === 'craft' ? 'self' : 'craft');
   const published = (f) => f.status === 'published';
 
+  // Nitin's handwritten wordmark, traced to single pen strokes (src/wordmark.json)
+  const wordmark = () => `<svg class="wordmark" viewBox="-4 -4 ${wm.w + 8} ${wm.h + 8}" aria-hidden="true" focusable="false"><g>${wm.paths.map((d) => `<path d="${d}"/>`).join('')}</g></svg>`;
+
   const header = (section) => {
     const cur = (k) => (section === k ? ' aria-current="page"' : '');
     return `<header class="top">
-  <a class="mark" href="${href('home')}">${esc(site.domain.replace(/\.[^.]+$/, ''))}<span>${esc(site.domain.match(/\.[^.]+$/)?.[0] || '')}</span></a>
+  <a class="mark" href="${href('home')}" aria-label="${esc(site.domain)} — home">${wordmark()}</a>
   <nav class="lens" aria-label="Lens">
     ${['craft', 'self'].map((l) => `<a data-nav="${l}" data-lens-link="${l}" href="${href('lens', l)}"${cur(l)}><span class="full">${esc(lensName(l))}</span><span class="short">${esc(site.lenses[l].short)}</span></a>`).join('<i class="dot" aria-hidden="true">·</i>')}
   </nav>
@@ -327,13 +330,14 @@ ${past.length ? `<section class="band now-past"><h2>Earlier</h2>${past.map((e) =
 
   // ---------- documents ----------
   const css = fs.readFileSync(path.join(ROOT, 'src/site.css'), 'utf8');
+  const wm = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/wordmark.json'), 'utf8'));
   const js = fs.readFileSync(path.join(ROOT, 'src/site.js'), 'utf8');
   const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">`;
   const drawer = `<div id="drawer" class="drawer" hidden><div class="drawer-backdrop"></div>
   <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Details"><button class="drawer-close" type="button" aria-label="Close">×</button><div id="drawer-body"></div></div></div>`;
   const head = (title, desc) => `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${fonts}<style>${css}</style>`;
+<title>${esc(title)}</title><script>try{if(!sessionStorage.getItem('wm-drawn')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('wm-draw')}catch(e){}</script><meta name="description" content="${esc(desc)}">${fonts}<style>${css}</style>`;
   const desc = `${site.name}. ${site.manifesto} ${site.subline}`;
 
   function renderPage(p) {

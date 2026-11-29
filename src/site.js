@@ -287,6 +287,25 @@
   };
   const atoms = $$('svg.atom').map(atomScene).filter(Boolean);
 
+  // ---- the handwritten wordmark draws itself, once per visit, in Nitin's pen order ----
+  if (root.classList.contains('wm-draw')) {
+    const wmPaths = $$('.top .wordmark path');
+    const lens = wmPaths.map((p) => p.getTotalLength());
+    const total = lens.reduce((a, b) => a + b, 0) || 1;
+    const DRAW_MS = 3600;                                  // the whole signature, unhurried
+    let at = 600;                                          // a breath before the pen touches down
+    wmPaths.forEach((p, i) => {
+      const dur = Math.max(140, (lens[i] / total) * DRAW_MS);
+      p.style.strokeDasharray = `${lens[i]} ${lens[i]}`;
+      p.style.strokeDashoffset = String(lens[i]);
+      p.animate([{ strokeDashoffset: lens[i] }, { strokeDashoffset: 0 }],
+        { duration: dur, delay: at, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+      at += dur * 0.9;                                     // strokes overlap slightly, like a moving hand
+    });
+    root.classList.remove('wm-draw');
+    try { sessionStorage.setItem('wm-drawn', '1'); } catch (e) { /* private mode: draws each page, harmless */ }
+  }
+
   // ---- compact header: menu ----
   const top = $('.top'), menuBtn = $('.menu-btn');
   const setMenu = (open) => { if (!top || !menuBtn) return; top.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); };
