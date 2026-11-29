@@ -175,7 +175,6 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 </div>
 <section class="grid-wrap band" id="facets" data-lens="${lens}">
   <h2 class="grid-title">${['craft', 'self'].map((l) => `<span data-show-when="${l}"${l === lens ? '' : ' hidden'}>${esc(lensName(l))}</span>`).join('')}</h2>
-  <p class="prompt">Choose a facet. Each takes about three minutes.</p>
   ${['craft', 'self'].map((l) => `<div class="lens-panel" data-lens-panel="${l}"${l === lens ? '' : ' hidden'}>
     ${nowBand(l)}
     <div class="grid">${facets.filter((f) => f.lens === l).map(tile).join('')}</div>
