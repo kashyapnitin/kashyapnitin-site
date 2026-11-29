@@ -108,10 +108,6 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 .beliefs ol{grid-area:1/1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 40px;transition:opacity var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
 .beliefs[data-lens=craft] [data-beliefs=self],.beliefs[data-lens=self] [data-beliefs=craft]{opacity:0;transform:translateY(var(--rise));pointer-events:none}
 .beliefs li{font:300 clamp(19px,1.8vw,23px)/1.35 var(--serif);padding-top:14px;border-top:1px solid var(--ink)}
-.nowstrip{background:var(--soft);display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:baseline;padding-block:22px}
-.nowstrip a{text-decoration:none;font-size:14px;white-space:nowrap}
-.nowstrip p{margin:0;font-size:15px}
-.nowstrip p>span:first-child{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .grid-title{font:300 clamp(28px,3.4vw,44px)/1.1 var(--serif);margin:0}
 .grid-title span{animation:calm-fade var(--t-calm) var(--ease-calm) both}
 .prompt{color:var(--muted);margin:14px 0 22px}
@@ -139,7 +135,6 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .pulse{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--nc-dot,#c38a3a);flex:none}
 .pulse::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--nc-dot,#c38a3a);opacity:0;animation:breathe var(--t-breath) var(--ease-calm) infinite alternate}
 @keyframes breathe{from{opacity:.55;transform:scale(.6)}to{opacity:0;transform:scale(1.5)}}
-.nowstrip .pulse{margin-right:8px;vertical-align:1px}
 .recent{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 48px;padding-block:28px}
 .recent p{margin:0}.recent span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .recent a{font:400 20px var(--serif)}
@@ -245,8 +240,7 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .beliefs h2{font-size:clamp(22px,2.8vh,30px)}
   .beliefs ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px}
   .beliefs li{font-size:clamp(15px,2.15vh,20px);padding-top:10px}
-  .nowstrip{padding-block:clamp(10px,1.8vh,18px)}
-  .grid-wrap{min-height:calc(100svh - var(--top));display:flex;flex-direction:column;padding-block:clamp(16px,3vh,36px)}
+    .grid-wrap{min-height:calc(100svh - var(--top));display:flex;flex-direction:column;padding-block:clamp(16px,3vh,36px)}
   .grid-wrap .prompt{margin:clamp(8px,1.4vh,14px) 0 clamp(10px,1.8vh,18px)}
   .grid{grid-auto-rows:clamp(150px,calc((100svh - var(--top) - 276px) / 2),420px)}
   .grid .tile{aspect-ratio:auto}
@@ -282,8 +276,7 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .hero{padding-bottom:84px}
   .hero[data-lens=craft] [data-hero=self],.hero[data-lens=self] [data-hero=craft]{display:none}
   .beliefs{grid-template-columns:minmax(0,1fr)}
-  .nowstrip{grid-template-columns:minmax(0,1fr);gap:12px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .nowcard{grid-template-columns:minmax(0,1fr)}
   .sec{grid-template-columns:minmax(0,1fr);min-height:0}
   .sec-visual{min-height:42svh}

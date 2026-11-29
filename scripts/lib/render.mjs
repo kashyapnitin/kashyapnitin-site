@@ -172,9 +172,6 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const list = Array.isArray(site.beliefs) ? (l === 'craft' ? site.beliefs : []) : site.beliefs?.[l] || [];
     return list.length ? `<ol data-beliefs="${l}"${l === lens ? '' : ' aria-hidden="true"'}>${list.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol>` : '';
   }).join('')}</div></section>
-<section class="nowstrip band"><a href="${href('now')}"><span class="pulse" aria-hidden="true"></span><b>Now</b> ${e ? esc(monthYear(e.date)) : ''}</a>
-  <p><span>Craft</span>${e?.craft ? fmt(e.craft.split('. ')[0] + '.') : 'Being written.'}</p>
-  <p><span>Self</span>${e?.self ? fmt(e.self.split('. ')[0] + '.') : '<span class="muted">Being written.</span>'}</p></section>
 </div>
 <section class="grid-wrap band" id="facets" data-lens="${lens}">
   <h2 class="grid-title">${['craft', 'self'].map((l) => `<span data-show-when="${l}"${l === lens ? '' : ' hidden'}>${esc(lensName(l))}</span>`).join('')}</h2>

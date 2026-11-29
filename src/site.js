@@ -43,7 +43,7 @@
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
   };
   // Reveal-on-view: standard template for anything that should arrive as it scrolls into sight.
-  const REVEAL = '.nowstrip p, .grid .tile, .nowband, .sec-copy, .facet-intro h1, .facet-intro .sub, .facet-intro .opener, .wlist li, .nlist li, .now-cur > div, .contact p, .facet-end, .recent p';
+  const REVEAL = '.grid .tile, .nowband, .sec-copy, .facet-intro h1, .facet-intro .sub, .facet-intro .opener, .wlist li, .nlist li, .now-cur > div, .contact p, .facet-end, .recent p';
   const revealObs = !reduceMotion && 'IntersectionObserver' in window
     ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' })
     : null;
