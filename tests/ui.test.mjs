@@ -1,0 +1,209 @@
+// Behaviour tests for the built site (dist/). They guard the feel of the site, not just its markup:
+// calm lens transitions, calm scrolling, highlights and the first-screen layout, on desktop and phone.
+// Run: npm run build && npm run test:ui   (CI runs them on every push; needs Chrome/Chromium)
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
+
+const DESKTOP = { width: 1366, height: 768 };
+const PHONE = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let server, base, browser;
+before(async () => {
+  if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('dist/ is missing — run `npm run build` first');
+  if (!CHROME) {
+    if (process.env.CI) throw new Error('Chrome not found (set CHROME_PATH)');
+    return;
+  }
+  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json' };
+  server = http.createServer((req, res) => {
+    let p = path.join(DIST, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+    if (!p.startsWith(DIST) || !fs.existsSync(p)) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }).end(fs.readFileSync(p));
+  });
+  await new Promise((r) => server.listen(0, r));
+  base = `http://localhost:${server.address().port}`;
+  browser = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+const skip = () => !CHROME && 'Chrome not available (set CHROME_PATH)';
+
+async function open(url, viewport, { reducedMotion = false } = {}) {
+  const page = await browser.newPage();
+  await page.setViewport(viewport);
+  // headless Chrome reports no hover-capable pointer; a desktop reader has a mouse, a phone does not
+  const pointer = viewport.hasTouch ? ['none', 'coarse'] : ['hover', 'fine'];
+  const cdp = await page.createCDPSession();
+  await cdp.send('Emulation.setEmulatedMedia', { features: [
+    { name: 'hover', value: pointer[0] }, { name: 'any-hover', value: pointer[0] },
+    { name: 'pointer', value: pointer[1] }, { name: 'any-pointer', value: pointer[1] },
+    { name: 'prefers-reduced-motion', value: reducedMotion ? 'reduce' : 'no-preference' },
+  ] });
+  // Chrome ignores the hover emulation for matchMedia(), which site.js reads — answer it as the device would
+  if (!viewport.hasTouch) await page.evaluateOnNewDocument(() => {
+    const mm = window.matchMedia.bind(window);
+    window.matchMedia = (q) => (/\(\s*hover\s*:\s*none\s*\)/.test(q) ? { ...mm(q), matches: false, media: q } : mm(q));
+  });
+  await page.goto(base + url, { waitUntil: 'networkidle0' });
+  await sleep(300);
+  return page;
+}
+
+// Opacity as the reader sees it: 0 when not laid out, else the computed opacity of the element.
+const shownOpacity = (page, sel) => page.$eval(sel, (el) => {
+  const cs = getComputedStyle(el);
+  return cs.display === 'none' || el.getClientRects().length === 0 ? 0 : parseFloat(cs.opacity);
+});
+
+// Click the lens toggle and sample both texts until things settle.
+async function sampleSwitch(page, to, from, attr, ms = 3200) {
+  await page.click(`.top [data-lens-link="${to}"]`);
+  const t0 = Date.now(), samples = [];
+  while (Date.now() - t0 < ms) {
+    samples.push({ t: Date.now() - t0, inc: await shownOpacity(page, `[${attr}="${to}"]`), out: await shownOpacity(page, `[${attr}="${from}"]`) });
+    await sleep(40);
+  }
+  return samples;
+}
+
+function assertCalmSwitch(samples, label) {
+  const last = samples.at(-1);
+  assert.equal(last.inc, 1, `${label}: the new text should end fully visible`);
+  assert.equal(last.out, 0, `${label}: the old text should end hidden`);
+  const early = samples.filter((s) => s.t < 120);
+  assert.ok(early.every((s) => s.inc < 0.9), `${label}: the new text appeared at once — the calm transition is gone`);
+  const mid = samples.filter((s) => (s.inc > 0.05 && s.inc < 0.95) || (s.out > 0.05 && s.out < 0.95));
+  assert.ok(mid.length >= 3, `${label}: no in-between frames — the text snapped instead of fading`);
+  const settle = samples.find((s) => s.inc === 1 && s.out === 0);
+  assert.ok(settle && settle.t >= 500, `${label}: the switch finished in ${settle?.t}ms — too fast to feel calm`);
+}
+
+for (const [name, vp] of [['desktop', DESKTOP], ['phone', PHONE]]) {
+  test(`${name}: hero text changes calmly between the lenses`, { skip: skip() }, async () => {
+    const page = await open('/', vp);
+    assertCalmSwitch(await sampleSwitch(page, 'self', 'craft', 'data-hero'), `${name} hero → self`);
+    assertCalmSwitch(await sampleSwitch(page, 'craft', 'self', 'data-hero'), `${name} hero → craft`);
+    await page.close();
+  });
+
+  test(`${name}: beliefs change calmly between the lenses`, { skip: skip() }, async () => {
+    const page = await open('/', vp);
+    assertCalmSwitch(await sampleSwitch(page, 'self', 'craft', 'data-beliefs'), `${name} beliefs → self`);
+    await page.close();
+  });
+
+  test(`${name}: a quick double toggle settles on the right lens`, { skip: skip() }, async () => {
+    const page = await open('/', vp);
+    await page.click('.top [data-lens-link="self"]');
+    await sleep(150);
+    await page.click('.top [data-lens-link="craft"]');
+    await sleep(3000);
+    assert.equal(await shownOpacity(page, '[data-hero="craft"]'), 1);
+    assert.equal(await shownOpacity(page, '[data-hero="self"]'), 0);
+    assert.equal(await shownOpacity(page, '[data-beliefs="craft"]'), 1);
+    await page.close();
+  });
+
+  test(`${name}: the down arrow glides to the facets`, { skip: skip() }, async () => {
+    const page = await open('/', vp);
+    await page.click('.next');
+    await sleep(350);
+    const mid = await page.evaluate(() => scrollY);
+    await sleep(3200);
+    const end = await page.evaluate(() => scrollY);
+    assert.ok(end > 200, 'the arrow should scroll down to the facets');
+    assert.ok(mid > 0 && mid < end * 0.9, `scroll jumped (at 350ms: ${mid}px of ${end}px) — it should glide`);
+    await page.close();
+  });
+
+  test(`${name}: reduced motion switches lenses at once`, { skip: skip() }, async () => {
+    const page = await open('/', vp, { reducedMotion: true });
+    await page.click('.top [data-lens-link="self"]');
+    await sleep(80);
+    assert.equal(await shownOpacity(page, '[data-hero="self"]'), 1);
+    assert.equal(await shownOpacity(page, '[data-hero="craft"]'), 0);
+    await page.close();
+  });
+}
+
+test('phone: the first screen shows the hero text at the bottom and the beliefs heading', { skip: skip() }, async () => {
+  for (const url of ['/', '/self/']) {
+    const page = await open(url, PHONE);
+    const m = await page.evaluate(() => {
+      const hero = document.querySelector('.hero').getBoundingClientRect();
+      const text = [...document.querySelectorAll('.hero-text')].find((t) => t.getClientRects().length).getBoundingClientRect();
+      const h2 = document.querySelector('.beliefs h2').getBoundingClientRect();
+      return { gap: hero.bottom - text.bottom, h2: h2.bottom, vh: innerHeight };
+    });
+    assert.ok(m.gap <= 48, `${url}: hero text should sit at the bottom of the field (gap ${m.gap}px)`);
+    assert.ok(m.h2 <= m.vh, `${url}: "My beliefs" should be visible on the first screen`);
+    await page.close();
+  }
+});
+
+test('desktop: the facet grid fits one screen', { skip: skip() }, async () => {
+  for (const url of ['/', '/self/']) {
+    const page = await open(url, DESKTOP);
+    await page.evaluate(() => { const g = document.getElementById('facets'); scrollTo(0, g.offsetTop - document.querySelector('.top').offsetHeight); });
+    await sleep(200);
+    const m = await page.evaluate(() => {
+      const tiles = [...document.querySelectorAll('.lens-panel:not([hidden]) .tile')];
+      return { bottom: Math.max(...tiles.map((t) => t.getBoundingClientRect().bottom)), vh: innerHeight };
+    });
+    assert.ok(m.bottom <= m.vh + 1, `${url}: the last tile ends at ${m.bottom}px, below the ${m.vh}px screen`);
+    await page.close();
+  }
+});
+
+const alpha = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 1; const p = m[1].split(/[ ,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; };
+
+test('desktop: the Now card outline appears only on hover', { skip: skip() }, async () => {
+  const page = await open('/', DESKTOP);
+  const card = '.lens-panel:not([hidden]) .nowcard';
+  await page.$eval(card, (el) => el.scrollIntoView({ block: 'center' }));
+  await page.mouse.move(5, 5);
+  await sleep(2800); // let any colour transition settle
+  assert.equal(alpha(await page.$eval(card, (el) => getComputedStyle(el).borderTopColor)), 0, 'outline should be invisible at rest');
+  await page.hover(card);
+  await sleep(2800);
+  assert.ok(alpha(await page.$eval(card, (el) => getComputedStyle(el).borderTopColor)) > 0.5, 'outline should show on hover');
+  await page.close();
+});
+
+test('phone: the Now card outline appears when scrolled to, like the tiles', { skip: skip() }, async () => {
+  const page = await open('/', PHONE);
+  const card = '.lens-panel:not([hidden]) .nowcard';
+  assert.equal(await page.$eval(card, (el) => el.classList.contains('lit')), false);
+  await page.$eval(card, (el) => el.scrollIntoView({ block: 'center' }));
+  await sleep(600);
+  assert.equal(await page.$eval(card, (el) => el.classList.contains('lit')), true, 'the Now card should light up in the middle of the screen');
+  await page.close();
+});
+
+test('every transition on the landing page uses the motion tokens', { skip: skip() }, async () => {
+  const page = await open('/', DESKTOP);
+  const bad = await page.evaluate(() => {
+    const ok = new Set(['0s', '0.5s', '0.9s', '1.4s', '2.4s', '0.63s']);
+    const out = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const cs = getComputedStyle(el);
+      for (const d of cs.transitionDuration.split(', ')) if (!ok.has(d)) out.push(`${el.tagName.toLowerCase()}.${el.className?.baseVal ?? el.className} ${d}`);
+      for (const d of cs.animationDuration.split(', ')) if (d !== '0s' && cs.animationName !== 'none' && !ok.has(d) && parseFloat(d) < 9) out.push(`${el.tagName.toLowerCase()}.${el.className?.baseVal ?? el.className} anim ${d}`);
+    }
+    return [...new Set(out)].slice(0, 10);
+  });
+  assert.deepEqual(bad, [], 'durations outside the motion tokens (.5s .9s 1.4s 2.4s, or ≥9s ambient)');
+  await page.close();
+});

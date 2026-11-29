@@ -25,6 +25,9 @@ jobs:
       - run: npm ci
       - name: Validate content, build, check internal links
         run: npm run check
+      - name: Behaviour tests (calm transitions, scrolling, highlights, first-screen layout)
+        run: npm run test:ui
+        env: { CHROME_PATH: /usr/bin/google-chrome }
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with: { path: dist }

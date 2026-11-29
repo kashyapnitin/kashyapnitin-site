@@ -67,6 +67,12 @@ The site moves like the wandering atom: unhurried, eased at both ends, never sna
 | Any scroll the site performs | `calmScrollTo(y)` / `calmScrollToEl(el)` — smootherstep curve, 1.4–2.8s by distance, stops instantly if the reader scrolls |
 | Ambient animation | slow (≥ 9s cycles), pauses off-screen, still under reduced motion |
 
+**Behaviour tests.** `npm run test:ui` (after a build; CI runs it on every push) opens the built site in Chrome on a
+desktop and a phone screen and checks the feel: lens switches fade rather than snap (hero text and beliefs), the arrow
+glides, reduced motion is instant, the Now card outline shows only on hover or when scrolled to, the phone's first
+screen shows "My beliefs", the desktop grid fits one screen, and every duration is a motion token. Any change to
+`src/` or `scripts/lib/render.mjs` must keep these green; add a test when you add a new behaviour.
+
 Rules: no raw durations or stock easings (`ease`, `linear`…) in CSS; no native `behavior: 'smooth'`; everything respects `prefers-reduced-motion`. `npm run validate` warns on violations.
 
 ## 6. Commands
@@ -74,6 +80,7 @@ Rules: no raw durations or stock easings (`ease`, `linear`…) in CSS; no native
 ```
 npm run validate   # structure + consistency + placeholder report
 npm run check      # validate + build + internal link crawl (what CI runs)
+npm run test:ui    # behaviour tests on the built site (needs Chrome; set CHROME_PATH if it isn't found)
 npm run preview    # one-file preview at preview/index.html
 npm run dev        # build with drafts and serve at http://localhost:4321
 npm run links      # check every external link (needs internet)

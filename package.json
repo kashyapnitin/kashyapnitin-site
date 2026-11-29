@@ -1,7 +1,7 @@
 {
   "name": "kashyapnitin-site",
   "version": "1.0.0",
-  "description": "Kashyapnitin.com — a living manifesto. Content in /content, built by /scripts.",
+  "description": "Kashyapnitin.com \u2014 a living manifesto. Content in /content, built by /scripts.",
   "directories": {
     "doc": "docs"
   },
@@ -12,7 +12,8 @@
     "check": "node scripts/validate.mjs && node scripts/build.mjs && node scripts/check-internal.mjs",
     "links": "node scripts/check-external.mjs",
     "media": "node scripts/media.mjs",
-    "dev": "node scripts/build.mjs --drafts && node scripts/serve.mjs"
+    "dev": "node scripts/build.mjs --drafts && node scripts/serve.mjs",
+    "test:ui": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
     "marked": "^14.1.4",
@@ -23,5 +24,8 @@
   "type": "module",
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0"
   }
 }

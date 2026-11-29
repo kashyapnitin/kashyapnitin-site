@@ -119,7 +119,7 @@
   if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
     const tileObs = new IntersectionObserver((es) => es.forEach((en) => en.target.classList.toggle('lit', en.isIntersecting)),
       { rootMargin: '-38% 0px -38% 0px' });
-    $$('a.tile').forEach((t) => tileObs.observe(t));
+    $$('a.tile, .nowcard').forEach((t) => tileObs.observe(t));
   }
 
   // ---- progress rail + bar on facet pages ----
@@ -370,6 +370,28 @@
   // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
   let currentLens = null;
+  // Lens-swapped words (hero text, beliefs) always change calmly. Side by side (desktop) the two sets
+  // share one cell and CSS cross-fades them. Stacked (mobile) only one is laid out at a time, so the
+  // old words fade out first and the new ones then rise in. tests/ui.test.mjs guards both paths.
+  const swapText = (box, lens, key, instant) => {
+    const from = box.dataset.shown;
+    const outEl = box.querySelector(`[data-${key}="${from}"]`);
+    if (box._swapping) { box._swapping(); box._swapping = null; }
+    if (from === lens) return;
+    const inEl = box.querySelector(`[data-${key}="${lens}"]`);
+    const stacked = inEl && getComputedStyle(inEl).display === 'none';
+    if (!stacked || instant || reduceMotion || !outEl) { box.dataset.shown = lens; return; }
+    const finish = () => {
+      outEl.removeEventListener('animationend', finish);
+      outEl.classList.remove('calm-out');
+      box._swapping = null;
+      box.dataset.shown = lens;
+      calmEnter(inEl);
+    };
+    box._swapping = () => { outEl.removeEventListener('animationend', finish); outEl.classList.remove('calm-out'); };
+    outEl.addEventListener('animationend', finish);
+    outEl.classList.add('calm-out');
+  };
   const setLens = (lens, instant = false) => {
     if (currentLens && lens !== currentLens && !instant) redrawWordmark();
     currentLens = lens;
@@ -378,10 +400,12 @@
     $$('.beliefs[data-lens]').forEach((b) => {
       b.dataset.lens = lens;
       $$('[data-beliefs]', b).forEach((o) => (o.dataset.beliefs === lens ? o.removeAttribute('aria-hidden') : o.setAttribute('aria-hidden', 'true')));
+      swapText(b, lens, 'beliefs', instant);
     });
     $$('.hero').forEach((hero) => {
       hero.dataset.lens = lens;
       $$('[data-hero]', hero).forEach((t) => (t.dataset.hero === lens ? t.removeAttribute('aria-hidden') : t.setAttribute('aria-hidden', 'true')));
+      swapText(hero, lens, 'hero', instant);
     });
     atoms.forEach((a) => a.setMode(lens === 'self' ? 'still' : 'wander', instant));
     $$('[data-show-when]').forEach((a) => { a.hidden = a.dataset.showWhen !== lens; });

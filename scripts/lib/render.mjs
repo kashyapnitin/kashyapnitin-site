@@ -163,12 +163,12 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const latestNote = notes[0];
     const e = now.entries[0];
     return `<div class="first">
-<section class="hero band" data-lens="${lens}">
+<section class="hero band" data-lens="${lens}" data-shown="${lens}">
   <div class="hero-texts">${['craft', 'self'].map((l) => heroText(l, lens)).join('')}</div>
   <div class="hero-art">${heroArt()}</div>
   <a class="next" href="${single ? href('grid', lens) : '#facets'}" data-scroll-grid aria-label="Down to the facets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></a>
 </section>
-<section class="beliefs band" data-lens="${lens}"><h2>My beliefs</h2><div class="belief-sets">${['craft', 'self'].map((l) => {
+<section class="beliefs band" data-lens="${lens}" data-shown="${lens}"><h2>My beliefs</h2><div class="belief-sets">${['craft', 'self'].map((l) => {
     const list = Array.isArray(site.beliefs) ? (l === 'craft' ? site.beliefs : []) : site.beliefs?.[l] || [];
     return list.length ? `<ol data-beliefs="${l}"${l === lens ? '' : ' aria-hidden="true"'}>${list.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol>` : '';
   }).join('')}</div></section>
