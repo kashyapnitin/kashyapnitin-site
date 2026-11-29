@@ -62,15 +62,15 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 
 /* landing */
 /* The hero is night-sky dark in every theme: the atom wanders through its soup */
-.hero{--hi:#f3ebdd;--lo:#ab9c87;--soup:#f0d3a2;--core:#ffe1a6;--halo:#ffc56e;--trail:#f0d3a2;--meteor:#fff3dc;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(88svh - var(--top));background:radial-gradient(ellipse at 78% 45%,#2b2016 0,#0f0c0a 62%);color:var(--hi);color-scheme:dark}
+.hero{--hi:#e7ecf4;--lo:#8f9bad;--soup:#c9d5e8;--core:#eef3fc;--halo:#9db4d8;--trail:#c9d5e8;--meteor:#f1f6ff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(88svh - var(--top));background:radial-gradient(ellipse at 78% 45%,#18212d 0,#0a0d12 62%);color:var(--hi);color-scheme:dark}
 .hero .who{margin:0 0 18px}
 .hero .who em{font:italic 400 clamp(18px,1.7vw,22px)/1.3 var(--serif);color:var(--lo)}
 .hero .manifesto{font:300 clamp(46px,7.2vw,96px)/1.05 var(--serif);letter-spacing:-.02em;margin:0;text-wrap:balance}
 .hero [data-hero=self] .manifesto{font-size:clamp(38px,5.4vw,78px)}
 /* two hero texts share one cell and cross-fade with the lens */
 .hero{position:relative;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 78% 45%,#18212d 0,#0a0d12 62%);opacity:0;transition:opacity var(--t-breath) var(--ease-calm)}
-.hero[data-lens=self]{--hi:#e7ecf4;--lo:#8f9bad;--soup:#c9d5e8;--core:#eef3fc;--halo:#9db4d8;--trail:#c9d5e8;--meteor:#f1f6ff}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 78% 45%,#2b2016 0,#0f0c0a 62%);opacity:0;transition:opacity var(--t-breath) var(--ease-calm)}
+.hero[data-lens=self]{--hi:#f3ebdd;--lo:#ab9c87;--soup:#f0d3a2;--core:#ffe1a6;--halo:#ffc56e;--trail:#f0d3a2;--meteor:#fff3dc}
 .hero[data-lens=self]::before{opacity:1}
 .hero-texts{display:grid}
 .hero-text{grid-area:1/1;align-self:center;transition:opacity var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
@@ -125,8 +125,8 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 a.tile:hover .ph,a.tile:hover .photo,a.tile:focus-visible .ph,a.tile.lit .ph,a.tile.lit .photo{filter:none;transform:scale(1.03)}
 a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .tile.writing{opacity:.62}
-.nowcard{--nc-bg:light-dark(#f3ebdd,#1c1611);--nc-ink:light-dark(#3a2c1c,#efe3cf);--nc-dot:#c38a3a;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:8px 28px;align-items:baseline;margin:0 0 14px;padding:clamp(14px,2.2vh,22px) clamp(18px,2vw,26px);border-radius:4px;background:var(--nc-bg);color:var(--nc-ink);transition:background-color var(--t-breath) var(--ease-calm),color var(--t-breath) var(--ease-calm)}
-.nowcard[data-lens=self]{--nc-bg:light-dark(#e6ecf4,#121822);--nc-ink:light-dark(#1f2c3d,#dfe7f2);--nc-dot:#6f8fc0}
+.nowcard{--nc-bg:light-dark(#e6ecf4,#121822);--nc-ink:light-dark(#1f2c3d,#dfe7f2);--nc-dot:#6f8fc0;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:8px 28px;align-items:baseline;margin:0 0 14px;padding:clamp(14px,2.2vh,22px) clamp(18px,2vw,26px);border-radius:4px;background:var(--nc-bg);color:var(--nc-ink);transition:background-color var(--t-breath) var(--ease-calm),color var(--t-breath) var(--ease-calm)}
+.nowcard[data-lens=self]{--nc-bg:light-dark(#f3ebdd,#1c1611);--nc-ink:light-dark(#3a2c1c,#efe3cf);--nc-dot:#c38a3a}
 .now-head{margin:0;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
 .now-head b{font:400 22px/1 var(--serif)}
 .now-head span:last-child{opacity:.7}
@@ -217,8 +217,8 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .contact a{overflow-wrap:anywhere}
 
 /* footer */
-.foot{--lo:#a8977f;background:#120e0a;color:#efe6d6;margin-top:40px;transition:background-color var(--t-breath) var(--ease-calm),color var(--t-breath) var(--ease-calm)}
-.foot[data-lens=self]{--lo:#8d99aa;background:#0c1016;color:#e4e9f1}
+.foot{--lo:#8d99aa;background:#0c1016;color:#e4e9f1;margin-top:40px;transition:background-color var(--t-breath) var(--ease-calm),color var(--t-breath) var(--ease-calm)}
+.foot[data-lens=self]{--lo:#a8977f;background:#120e0a;color:#efe6d6}
 .foot a{color:inherit}
 .foot .grat,.foot .small{color:var(--lo)}
 .echo{font:italic 300 clamp(24px,3vw,34px) var(--serif);margin:0 0 6px}
