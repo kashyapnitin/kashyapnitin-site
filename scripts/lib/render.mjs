@@ -78,7 +78,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const published = (f) => f.status === 'published';
 
   // Nitin's handwritten wordmark, traced to single pen strokes (src/wordmark.json)
-  const wordmark = () => `<svg class="wordmark" viewBox="-4 -4 ${wm.w + 8} ${wm.h + 8}" aria-hidden="true" focusable="false"><g>${wm.paths.map((d) => `<path d="${d}"${parseFloat(d.slice(1)) >= (wm.softFrom ?? Infinity) ? ' class="soft"' : ''}/>`).join('')}</g></svg>`;
+  const wordmark = () => `<svg class="wordmark" viewBox="-4 -4 ${wm.w + 8} ${wm.h + 8}" aria-hidden="true" focusable="false"><g>${wm.paths.map((d) => `<path d="${d}"${parseFloat(d.slice(1)) >= (wm.softFrom ?? Infinity) && parseFloat(d.slice(1)) < (wm.softTo ?? Infinity) ? ' class="soft"' : ''}/>`).join('')}</g></svg>`;
 
   const header = (section) => {
     const cur = (k) => (section === k ? ' aria-current="page"' : '');
@@ -145,11 +145,11 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 
   // Each lens has its own hero text; both are rendered and cross-fade when the lens changes.
   const heroText = (l, lens) => {
-    const h = l === 'craft' ? { manifesto: site.manifesto, subline: site.subline, intro: site.intro } : site.heroes?.[l];
+    const h = l === 'craft' ? { manifesto: site.manifesto, subline: site.subline, intro: site.intro, ...site.heroes?.craft } : site.heroes?.[l];
     if (!h?.manifesto) return '';
     const tag = l === lens ? 'h1' : 'p';
     return `<div class="hero-text" data-hero="${l}"${l === lens ? '' : ' aria-hidden="true"'}>
-    <p class="who">${esc(site.name)} — <em>${esc(site.question)}</em></p>
+    <p class="who"><em>${esc(h.question || site.question)}</em></p>
     <${tag} class="manifesto">${esc(h.manifesto)}</${tag}>
     ${h.subline ? `<p class="sub">${esc(h.subline)}</p>` : ''}
     ${h.intro ? `<p class="intro">${fmt(h.intro)}</p>` : ''}
@@ -337,7 +337,7 @@ ${past.length ? `<section class="band now-past"><h2>Earlier</h2>${past.map((e) =
   const drawer = `<div id="drawer" class="drawer" hidden><div class="drawer-backdrop"></div>
   <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Details"><button class="drawer-close" type="button" aria-label="Close">×</button><div id="drawer-body"></div></div></div>`;
   const head = (title, desc) => `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title><script>try{if(!sessionStorage.getItem('wm-drawn')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('wm-draw')}catch(e){}</script><meta name="description" content="${esc(desc)}">${fonts}<style>${css}</style>`;
+<title>${esc(title)}</title><script>(function(){var seen=false;try{seen=!!sessionStorage.getItem('wm-drawn')}catch(e){}if(!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('wm-draw')})()</script><meta name="description" content="${esc(desc)}">${fonts}<style>${css}</style>`;
   const desc = `${site.name}. ${site.manifesto} ${site.subline}`;
 
   function renderPage(p) {

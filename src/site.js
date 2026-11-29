@@ -287,17 +287,19 @@
   };
   const atoms = $$('svg.atom').map(atomScene).filter(Boolean);
 
-  // ---- the handwritten wordmark draws itself, once per visit ----
-  // A pen front moves steadily left to right; no part of any line appears before the front reaches it.
-  // Along each stroke the ink follows the pen's own path, so loops that curl back (the y) still draw naturally.
-  if (root.classList.contains('wm-draw')) {
+  // ---- the handwritten wordmark draws itself: on the first view of a visit, and on every lens change ----
+  // One pen: strokes draw in Nitin's pen order, each waiting for the last, and no ink appears ahead of a
+  // steady left-to-right front. Loops that curl back (the y) still follow the pen's own path.
+  let wmRaf = 0;
+  const drawWordmark = () => {
     const svg = $('.top .wordmark');
-    const wmPaths = svg ? $$('path', svg) : [];
-    const FRONT = 112;        // units/s — how fast the writing travels along the line
-    const PEN = 300;          // units/s — how fast ink runs along a stroke (verticals, loops)
-    const DELAY = 600;        // a breath before the pen touches down
-    let penFree = 0;          // one pen: a stroke starts only once the previous one is finished
+    if (!svg || reduceMotion) { root.classList.remove('wm-draw'); return; }
+    cancelAnimationFrame(wmRaf);
+    const wmPaths = $$('path', svg);
+    const FRONT = 112, PEN = 300, DELAY = 450;           // units/s along the line · along a stroke · ms before the pen lands
+    let penFree = 0;
     const plans = wmPaths.map((p) => {
+      p.style.strokeDasharray = ''; p.style.strokeDashoffset = '';
       const L = p.getTotalLength(), step = 1.5, ts = [], ls = [];
       let t = 0, prev = null;
       for (let l = 0; l <= L + 0.01; l += step) {
@@ -306,18 +308,15 @@
         t = prev ? Math.max(t + Math.hypot(pt.x - prev.x, pt.y - prev.y) / PEN, tFront) : Math.max(tFront, penFree);
         ts.push(t); ls.push(Math.min(l, L)); prev = pt;
       }
-      penFree = t + 0.04;     // the pen lifts for a moment between strokes
+      penFree = t + 0.04;                               // the pen lifts for a moment between strokes
       p.style.strokeDasharray = `${L} ${L}`;
       p.style.strokeDashoffset = String(L);
       return { p, L, ts, ls };
     });
+    root.classList.remove('wm-draw');
     const T = Math.max(...plans.map((q) => q.ts[q.ts.length - 1]), 0.1);
-    const easeInv = (u) => {                           // map eased progress back to schedule time: calm start and finish
-      let lo = 0, hi = 1;
-      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < u) lo = m; else hi = m; }
-      return (lo + hi) / 2;
-    };
-    const drawn = (q, t) => {                          // how much of a stroke is inked by schedule time t
+    const easeInv = (u) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < u) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const drawn = (q, t) => {
       const { ts, ls } = q;
       if (t <= ts[0]) return 0;
       if (t >= ts[ts.length - 1]) return q.L;
@@ -325,20 +324,20 @@
       const k = (t - ts[i - 1]) / ((ts[i] - ts[i - 1]) || 1);
       return ls[i - 1] + k * (ls[i] - ls[i - 1]);
     };
-    const DUR = T * 1000 * 1.15;                       // slightly longer than the raw schedule, for the easing
+    const DUR = T * 1000 * 1.15;
     let t0 = 0;
     const frame = (now) => {
       if (!t0) t0 = now;
       const u = Math.min(1, Math.max(0, (now - t0 - DELAY) / DUR));
-      const t = u <= 0 ? -1 : easeInv(u) * T;          // schedule time, eased
+      const t = u <= 0 ? -1 : easeInv(u) * T;
       plans.forEach((q) => { q.p.style.strokeDashoffset = String(q.L - drawn(q, t)); });
-      if (u < 1) requestAnimationFrame(frame);
+      if (u < 1) wmRaf = requestAnimationFrame(frame);
       else plans.forEach((q) => { q.p.style.strokeDasharray = ''; q.p.style.strokeDashoffset = ''; });
     };
-    requestAnimationFrame(frame);
-    root.classList.remove('wm-draw');
-    try { sessionStorage.setItem('wm-drawn', '1'); } catch (e) { /* private mode: draws on each page, harmless */ }
-  }
+    wmRaf = requestAnimationFrame(frame);
+    try { sessionStorage.setItem('wm-drawn', '1'); } catch (e) { /* storage blocked: still draws */ }
+  };
+  if (root.classList.contains('wm-draw')) drawWordmark();
 
   // ---- compact header: menu ----
   const top = $('.top'), menuBtn = $('.menu-btn');
@@ -362,7 +361,10 @@
 
   // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
+  let currentLens = null;
   const setLens = (lens, instant = false) => {
+    if (currentLens && lens !== currentLens && !instant) drawWordmark();
+    currentLens = lens;
     $$('.grid-wrap').forEach((g) => { g.dataset.lens = lens; });
     $$('.beliefs[data-lens]').forEach((b) => {
       b.dataset.lens = lens;
