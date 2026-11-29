@@ -9,13 +9,12 @@ manifesto: A wandering atom in the soup.
 subline: Many crafts. One passion.
 
 intro: >-
-  I've spent 25 years building technology at scale for people — from PDF
-  editing tools at Adobe Systems, to to nation-scale health systems in the UK,
-  making search accessible (Google Go) and helping children learn to read 
-  (Read Along) at Google, to public AI at Samagra and sovereign cloud 
-  at Krutrim. Today I lead product at Imagine Worldwide, building an offline, 
-  adaptive learning platform for 4M+ children in the remotest parts of Africa.
-  Technology should work for those who need it the most.
+  I've spent 25 years building technology for people, at scale — document tools at
+  Adobe, health systems in the UK, accessible search (Google Go) and a reading tutor for
+  children (Read Along) at Google, public AI at Samagra and sovereign cloud at Krutrim.
+  Today I lead product at Imagine Worldwide, building an offline, adaptive learning
+  platform for 4M+ children in the remotest parts of Africa. Technology should work for
+  those who need it most.
 
 # The Soul & Self lens has its own hero, the same scene seen from inside:
 # the atom is still (the eternal) while the soup appears and dissolves around it (maya).
@@ -25,25 +24,24 @@ heroes:
   self:
     question: Who am I, personally?
     manifesto: A fragment of the eternal in the impermanent.
-    subline: Many dimensions. One question.  
+    subline: Many dimensions. One question.
     intro: >-
-    Nearly half a century of existence on this rock and like billions before me, I am also 
-    trying to grasp the answers to the eternal questions of "Who am I?" and "What's my purpose?" 
-    Have had the good fortune of travelling to 200+ cities and countries and have been blessed
-    with a loving circle of family & friends. Along the way on thus life-long journey of learning, 
-    exploring and contributing I also love to observe, read, write, listen, draw, photograph, 
-    pause and reflect.
+      Nearly half a century on this rock, and like billions before me I'm still trying to
+      answer the eternal questions — who am I, and what am I here for? I've been fortunate
+      to see 150+ cities across 20+ countries, and blessed with a loving circle of family
+      and friends. Along this lifelong journey of learning, exploring and contributing, I
+      love to observe, read, write, listen, draw, photograph — and pause to reflect.
 
 # Three beliefs per lens; they cross-fade with the hero.
 beliefs:
   craft:
-    - Be Hungry. Be Humble. Be Growth minded.
+    - Be hungry. Be humble. Be growth-minded.
     - Start with the question. Live the problem.
-    - The CEO Mindset - Curious, Empathatic, Ownership.
+    - "The CEO mindset: Curious, Empathetic, Owner."
   self:
-    - Every being is a process - unique, continuous, miraculous.
-    - The universe is an unfathomable and endless interaction of these processes.
-    - The best things in life are the people you meet, the places you have been to and the memories you make.
+    - "Every being is a process — unique, continuous, miraculous."
+    - The universe is an endless, unfathomable interplay of these processes.
+    - The best things in life are the people you meet, the places you go and the memories you make.
 
 lenses:
   craft:
