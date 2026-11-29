@@ -287,23 +287,57 @@
   };
   const atoms = $$('svg.atom').map(atomScene).filter(Boolean);
 
-  // ---- the handwritten wordmark draws itself, once per visit, in Nitin's pen order ----
+  // ---- the handwritten wordmark draws itself, once per visit ----
+  // A pen front moves steadily left to right; no part of any line appears before the front reaches it.
+  // Along each stroke the ink follows the pen's own path, so loops that curl back (the y) still draw naturally.
   if (root.classList.contains('wm-draw')) {
-    const wmPaths = $$('.top .wordmark path');
-    const lens = wmPaths.map((p) => p.getTotalLength());
-    const total = lens.reduce((a, b) => a + b, 0) || 1;
-    const DRAW_MS = 3600;                                  // the whole signature, unhurried
-    let at = 600;                                          // a breath before the pen touches down
-    wmPaths.forEach((p, i) => {
-      const dur = Math.max(140, (lens[i] / total) * DRAW_MS);
-      p.style.strokeDasharray = `${lens[i]} ${lens[i]}`;
-      p.style.strokeDashoffset = String(lens[i]);
-      p.animate([{ strokeDashoffset: lens[i] }, { strokeDashoffset: 0 }],
-        { duration: dur, delay: at, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
-      at += dur * 0.9;                                     // strokes overlap slightly, like a moving hand
+    const svg = $('.top .wordmark');
+    const wmPaths = svg ? $$('path', svg) : [];
+    const FRONT = 112;        // units/s — how fast the writing travels along the line
+    const PEN = 300;          // units/s — how fast ink runs along a stroke (verticals, loops)
+    const DELAY = 600;        // a breath before the pen touches down
+    let penFree = 0;          // one pen: a stroke starts only once the previous one is finished
+    const plans = wmPaths.map((p) => {
+      const L = p.getTotalLength(), step = 1.5, ts = [], ls = [];
+      let t = 0, prev = null;
+      for (let l = 0; l <= L + 0.01; l += step) {
+        const pt = p.getPointAtLength(Math.min(l, L));
+        const tFront = pt.x / FRONT;
+        t = prev ? Math.max(t + Math.hypot(pt.x - prev.x, pt.y - prev.y) / PEN, tFront) : Math.max(tFront, penFree);
+        ts.push(t); ls.push(Math.min(l, L)); prev = pt;
+      }
+      penFree = t + 0.04;     // the pen lifts for a moment between strokes
+      p.style.strokeDasharray = `${L} ${L}`;
+      p.style.strokeDashoffset = String(L);
+      return { p, L, ts, ls };
     });
+    const T = Math.max(...plans.map((q) => q.ts[q.ts.length - 1]), 0.1);
+    const easeInv = (u) => {                           // map eased progress back to schedule time: calm start and finish
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < u) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    };
+    const drawn = (q, t) => {                          // how much of a stroke is inked by schedule time t
+      const { ts, ls } = q;
+      if (t <= ts[0]) return 0;
+      if (t >= ts[ts.length - 1]) return q.L;
+      let i = 1; while (ts[i] < t) i++;
+      const k = (t - ts[i - 1]) / ((ts[i] - ts[i - 1]) || 1);
+      return ls[i - 1] + k * (ls[i] - ls[i - 1]);
+    };
+    const DUR = T * 1000 * 1.15;                       // slightly longer than the raw schedule, for the easing
+    let t0 = 0;
+    const frame = (now) => {
+      if (!t0) t0 = now;
+      const u = Math.min(1, Math.max(0, (now - t0 - DELAY) / DUR));
+      const t = u <= 0 ? -1 : easeInv(u) * T;          // schedule time, eased
+      plans.forEach((q) => { q.p.style.strokeDashoffset = String(q.L - drawn(q, t)); });
+      if (u < 1) requestAnimationFrame(frame);
+      else plans.forEach((q) => { q.p.style.strokeDasharray = ''; q.p.style.strokeDashoffset = ''; });
+    };
+    requestAnimationFrame(frame);
     root.classList.remove('wm-draw');
-    try { sessionStorage.setItem('wm-drawn', '1'); } catch (e) { /* private mode: draws each page, harmless */ }
+    try { sessionStorage.setItem('wm-drawn', '1'); } catch (e) { /* private mode: draws on each page, harmless */ }
   }
 
   // ---- compact header: menu ----

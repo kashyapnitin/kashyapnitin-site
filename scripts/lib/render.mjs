@@ -78,7 +78,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   const published = (f) => f.status === 'published';
 
   // Nitin's handwritten wordmark, traced to single pen strokes (src/wordmark.json)
-  const wordmark = () => `<svg class="wordmark" viewBox="-4 -4 ${wm.w + 8} ${wm.h + 8}" aria-hidden="true" focusable="false"><g>${wm.paths.map((d) => `<path d="${d}"/>`).join('')}</g></svg>`;
+  const wordmark = () => `<svg class="wordmark" viewBox="-4 -4 ${wm.w + 8} ${wm.h + 8}" aria-hidden="true" focusable="false"><g>${wm.paths.map((d) => `<path d="${d}"${parseFloat(d.slice(1)) >= (wm.softFrom ?? Infinity) ? ' class="soft"' : ''}/>`).join('')}</g></svg>`;
 
   const header = (section) => {
     const cur = (k) => (section === k ? ' aria-current="page"' : '');

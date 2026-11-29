@@ -42,6 +42,7 @@ html.js .reveal.in{opacity:1;transform:none}
 .mark{display:flex;align-items:center;color:var(--ink);text-decoration:none;transition:color var(--t-slow) var(--ease-calm)}
 .wordmark{display:block;height:46px;width:auto;overflow:visible}
 .wordmark path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wordmark .soft{stroke-opacity:.5}
 html.wm-draw .wordmark{opacity:0}
 .lens{justify-self:center;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}
 .lens a{font:400 16px/1.2 var(--serif);text-decoration:none;padding:6px 15px;border-radius:999px;white-space:nowrap;color:var(--muted)}
