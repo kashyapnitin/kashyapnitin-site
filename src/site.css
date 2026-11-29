@@ -103,7 +103,7 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 .atom .o2{transform:rotate(-35deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .beliefs{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.35fr) minmax(0,1fr);gap:24px}
-.beliefs h2{font-size:clamp(26px,3vw,36px)}
+.beliefs h2,.grid-title{font-size:clamp(26px,3vw,36px)}
 .belief-sets{display:grid}
 .beliefs ol{grid-area:1/1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 40px;transition:opacity var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
 .beliefs[data-lens=craft] [data-beliefs=self],.beliefs[data-lens=self] [data-beliefs=craft]{opacity:0;transform:translateY(var(--rise));pointer-events:none}
@@ -115,7 +115,7 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 .beliefs li{transition:border-color var(--t-breath) var(--ease-calm)}
 .beliefs[data-lens=craft] li{border-top-color:var(--lens-craft)}
 .beliefs[data-lens=self] li{border-top-color:var(--lens-self)}
-.grid-title{font:300 clamp(28px,3.4vw,44px)/1.1 var(--serif);margin:0}
+.grid-title{margin:0}
 .grid-title span{animation:calm-fade var(--t-calm) var(--ease-calm) both}
 .grid-wrap .grid-title{margin-bottom:22px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -244,12 +244,12 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .intro{font-size:clamp(15px,1.95vh,17px);margin-top:clamp(12px,2.6vh,28px)}
   .hero-art{width:min(100%,calc(100svh - var(--top) - var(--peek) - 300px));max-height:none}
   .beliefs{grid-template-columns:minmax(0,.2fr) minmax(0,1fr);align-items:start;padding-block:clamp(14px,3vh,34px)}
-  .beliefs h2{font-size:clamp(22px,2.8vh,30px)}
+  .beliefs h2,.grid-title{font-size:clamp(22px,2.8vh,30px)}
   .beliefs ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px}
   .beliefs li{font-size:clamp(17px,2.3vh,21px);padding-top:10px}
     .grid-wrap{min-height:calc(100svh - var(--top));display:flex;flex-direction:column;padding-block:clamp(16px,3vh,36px)}
   .grid-wrap .grid-title{margin-bottom:clamp(12px,2.2vh,22px)}
-  .grid{grid-auto-rows:clamp(150px,calc((100svh - var(--top) - 236px) / 2),420px)}
+  .grid{grid-auto-rows:clamp(150px,calc((100svh - var(--top) - 226px) / 2),420px)}
   .grid .tile{aspect-ratio:auto}
 }
 @media (max-width:980px){
