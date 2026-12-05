@@ -87,3 +87,17 @@ npm run links      # check every external link (needs internet)
 npm run media -- add <file> --id <id> --alt "<description>"
 npm run media -- list
 ```
+
+## Editing through the Google Sheet
+
+Nitin can edit all copy in the Google Sheet "kashyapnitin.com — site content"
+(https://docs.google.com/spreadsheets/d/1Aubc0pLA-Uz2l471yuH4W2y7t-azLfRIzig7qAHYD4o). Tabs: How to edit, Site, Now,
+Works, then one tab per facet (settings on top, one row per section below).
+
+- **Import:** read the whole sheet with the Google Sheets connector (`get_spreadsheet`, `includeGridData: true`, fields
+  `sheets.properties.title` and `sheets.data.rowData.values.formattedValue`), save the result to `tmp/sheet-live.json`, then
+  `npm run sheet:import -- tmp/sheet-live.json` (dry run). Show Nitin the list of changes and warnings, then run it again
+  with `--write`, run `npm run check` and the UI tests, and publish only on his yes.
+- **Refresh the sheet from the YAML:** `npm run sheet:export` writes `tmp/sheet-tabs.json`; rebuild the workbook from it.
+- The import changes only values that differ, keeps YAML comments and wrapping, matches sections by ID and Now entries by
+  date, and never deletes work files or creates facets (it warns instead). `tests/sheet.test.mjs` checks the round trip.

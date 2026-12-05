@@ -3,3 +3,4 @@ dist/
 preview/
 .DS_Store
 *.log
+tmp/
