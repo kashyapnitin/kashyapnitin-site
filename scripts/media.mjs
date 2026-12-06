@@ -46,8 +46,9 @@ if (cmd === 'add') {
   const lib = loadLib();
   if (lib.some((m) => m.id === id)) throw new Error(`"${id}" already exists — choose another id or remove it first.`);
   fs.mkdirSync(ORIG, { recursive: true });
-  const original = `${id}${path.extname(file).toLowerCase()}`;
-  fs.copyFileSync(file, path.join(ORIG, original));
+  // The kept original is re-encoded too, so no camera, date or GPS metadata reaches the (public) repo.
+  const original = `${id}.jpg`;
+  await sharp(file).rotate().jpeg({ quality: 95, mozjpeg: true }).toFile(path.join(ORIG, original));
   const entry = { id, alt, credit: opt('credit') || 'Nitin Kashyap', original, focus: opt('focus') || '50,50', widths: WIDTHS };
   Object.assign(entry, await render(entry));
   lib.push(entry);
@@ -55,6 +56,15 @@ if (cmd === 'add') {
   console.log(`✓ Added "${id}" (${entry.width}×${entry.height}), metadata stripped. Use it as image: ${id}`);
 } else if (cmd === 'rebuild') {
   const lib = loadLib();
+  for (const e of lib) {                       // also clean originals added before this rule
+    const p = path.join(ORIG, e.original);
+    const meta = await sharp(p).metadata();
+    if (meta.exif || meta.xmp || meta.iptc) {
+      const buf = await sharp(p).rotate().jpeg({ quality: 95, mozjpeg: true }).toBuffer();
+      fs.writeFileSync(p, buf);
+      console.log(`  stripped metadata from ${e.original}`);
+    }
+  }
   for (const e of lib) Object.assign(e, await render(e));
   saveLib(lib);
   console.log(`✓ Rebuilt ${lib.length} image(s).`);

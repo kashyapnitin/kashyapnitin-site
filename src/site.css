@@ -181,6 +181,15 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .timeline .sec-copy{padding:48px 0}
 .timeline .num{font:400 clamp(24px,2.4vw,32px)/1.15 var(--serif);color:var(--ink);margin-bottom:10px}
 .timeline .num span{display:block;font:14px var(--sans);color:var(--muted);margin:6px 0 0}
+/* a photograph on the timeline: small, beside the words, the same calm as the rest */
+.tl-photo{margin:4px 0 18px;border-radius:3px;overflow:hidden;background:var(--line);aspect-ratio:4/3;max-width:420px}
+.tl-img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.82) contrast(1.02);transition:filter var(--t-slow) var(--ease-calm)}
+.tl-photo:hover .tl-img{filter:none}
+@media (min-width:821px){
+  .timeline .sec.has-photo .sec-copy{display:grid;grid-template-columns:minmax(0,1fr) 260px;column-gap:36px;align-items:start}
+  .timeline .sec.has-photo .sec-copy>*{grid-column:1}
+  .timeline .sec.has-photo .tl-photo{grid-column:2;grid-row:1 / span 6;margin:6px 0 0}
+}
 .rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:grid;gap:12px;z-index:15}
 .rail a{width:10px;height:10px;border-radius:50%;border:1px solid var(--muted);display:block}
 .rail a.on{background:var(--ink);border-color:var(--ink)}

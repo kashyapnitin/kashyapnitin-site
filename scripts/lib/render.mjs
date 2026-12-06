@@ -51,6 +51,8 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   };
 
   // ---------- images ----------
+  // focus "x,y" (percent) keeps the face in frame wherever the picture is cropped
+  const focusStyle = (m) => (m.focus && m.focus !== '50,50' ? ` style="object-position:${m.focus.split(',').map((v) => `${Number(v)}%`).join(' ')}"` : '');
   const image = (id, cls = '') => {
     const m = id && mediaById[id];
     if (!m) return '';
@@ -59,10 +61,10 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
       const p = path.join(ROOT, 'public', file(600));
       if (!fs.existsSync(p)) return '';
       const b64 = fs.readFileSync(p).toString('base64');
-      return `<img class="${cls}" src="data:image/webp;base64,${b64}" alt="${esc(m.alt)}">`;
+      return `<img class="${cls}" src="data:image/webp;base64,${b64}" alt="${esc(m.alt)}"${focusStyle(m)}>`;
     }
     const srcset = (m.widths || [600, 1200, 2400]).map((w) => `${base}${file(w)} ${w}w`).join(', ');
-    return `<img class="${cls}" src="${base}${file(1200)}" srcset="${srcset}" sizes="(max-width:700px) 100vw, 55vw" alt="${esc(m.alt)}" loading="lazy" decoding="async" width="${m.width || ''}" height="${m.height || ''}">`;
+    return `<img class="${cls}" src="${base}${file(1200)}" srcset="${srcset}" sizes="(max-width:700px) 100vw, 55vw" alt="${esc(m.alt)}"${focusStyle(m)} loading="lazy" decoding="async" width="${m.width || ''}" height="${m.height || ''}">`;
   };
 
   // Placeholder art until a real photograph is added: soft light in the facet's tint.
@@ -215,11 +217,12 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const next = lensFacets[(i + 1) % lensFacets.length];
     const timeline = f.layout === 'timeline';
     const usedWorks = new Set([...(f.pinned || []), ...f.sections.flatMap((s) => (s.artifacts || []).map((a) => a.work))].filter((id) => workById[id]));
-    const secs = f.sections.map((s, n) => `<section class="sec${timeline ? ' tl' : ''}" data-sec="${esc(s.id)}"${single ? '' : ` id="${esc(s.id)}"`}>
+    const secs = f.sections.map((s, n) => `<section class="sec${timeline ? ' tl' : ''}${timeline && image(s.image) ? ' has-photo' : ''}" data-sec="${esc(s.id)}"${single ? '' : ` id="${esc(s.id)}"`}>
   ${timeline ? '' : `<div class="sec-visual">${visual(f, s.image, n + 1)}</div>`}
   <div class="sec-copy">
     <p class="num">${pad(n + 1)} / ${esc(s.title)}${s.when ? ` <span>${esc(s.when)}</span>` : ''}</p>
     ${s.meta ? `<p class="meta">${fmt(s.meta)}</p>` : ''}
+    ${timeline && image(s.image) ? `<figure class="tl-photo">${image(s.image, 'tl-img')}</figure>` : ''}
     <p class="story">${fmt(s.story)}</p>
     ${s.belief ? `<p class="belief">${fmt(s.belief)}</p>` : ''}
     ${s.tags?.length ? `<p class="tags">${s.tags.map(esc).join(' • ')}</p>` : ''}

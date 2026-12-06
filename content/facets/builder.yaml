@@ -18,6 +18,7 @@ sections:
       It cut development time by 16% — and I learned to trust only what runs.
     belief: Code is honest. It works or it doesn't, and no slide can change that.
     tags: [Rigorous, Curious, Patient]
+    image: ti-desk
     artifacts:
       - work: ti-papers
     thread: { facet: ideator, section: researcher }

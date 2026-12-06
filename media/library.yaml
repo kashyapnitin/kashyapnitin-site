@@ -1,2 +1,36 @@
-# Image library. Managed by `npm run media`. Do not edit by hand except alt/credit.
-[]
+# Image library. Managed by `npm run media`. Edit alt/credit freely.
+- id: ti-door
+  alt: Nitin at the glass doors of Texas Instruments India, arms folded, early 2000s
+  credit: Nitin Kashyap
+  original: ti-door.jpg
+  focus: 44,32
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1296
+  height: 1083
+- id: ti-desk
+  alt: Nitin at his desk at Texas Instruments India, typing and turning to smile
+    at the camera, early 2000s
+  credit: Nitin Kashyap
+  original: ti-desk.jpg
+  focus: 36,42
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1499
+  height: 1037
+- id: ti-idol
+  alt: Nitin at his Texas Instruments desk holding up a small brass idol and
+    laughing, 2003
+  credit: Nitin Kashyap
+  original: ti-idol.jpg
+  focus: 50,50
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1669
+  height: 1089
