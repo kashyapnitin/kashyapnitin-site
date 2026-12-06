@@ -207,3 +207,30 @@ test('every transition on the landing page uses the motion tokens', { skip: skip
   assert.deepEqual(bad, [], 'durations outside the motion tokens (.5s .9s 1.4s 2.4s, or ≥9s ambient)');
   await page.close();
 });
+
+test('wide desktop: facet sections keep to the 1320px column', { skip: skip() }, async () => {
+  const page = await open('/facets/builder/', { width: 2560, height: 1300 });
+  const m = await page.$eval('.sec .sec-visual', (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, vw: innerWidth }; });
+  const edge = (m.vw - 1320) / 2;
+  assert.ok(m.left >= edge - 1, `the section picture starts at ${m.left}px, outside the ${edge}px column edge`);
+  await page.close();
+});
+
+for (const [name, url, sel] of [['section photo', '/facets/builder/', '#engineer'], ['timeline photo', '/facets/forge/', '#ti-adobe']]) {
+  test(`desktop: a ${name} rests in black and white and calmly colours when in focus`, { skip: skip() }, async () => {
+    const page = await open(url, DESKTOP);
+    const img = `${sel} img`;
+    const grey = () => page.$eval(img, (el) => getComputedStyle(el).filter);
+    await page.mouse.move(5, 5);
+    await page.evaluate(() => scrollTo(0, 0));
+    await sleep(2800);
+    assert.match(await grey(), /grayscale\(1\)/, 'out of focus the photo should be black and white');
+    await page.$eval(sel, (el) => { document.documentElement.style.scrollBehavior = 'auto'; el.scrollIntoView({ block: 'center' }); });
+    await sleep(400);
+    const mid = await grey();
+    assert.match(mid, /grayscale\(0\.\d+\)/, `the colour should arrive gradually (at 400ms: ${mid})`);
+    await sleep(2600);
+    assert.ok(!/grayscale\(1\)/.test(await grey()) && /none|grayscale\(0\)/.test(await grey()), 'in focus the photo should be in full colour');
+    await page.close();
+  });
+}

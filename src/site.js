@@ -127,7 +127,8 @@
     const secs = $$('.sec', scope);
     const dots = $$('.rail a', scope);
     const bar = $('.progress span', scope);
-    if (!secs.length || !('IntersectionObserver' in window)) return;
+    if (!secs.length) return;
+    if (!('IntersectionObserver' in window)) { secs.forEach((s) => s.classList.add('in-view')); return; }
     const railObs = new IntersectionObserver((es) => es.forEach((en) => {
       if (!en.isIntersecting) return;
       const i = secs.indexOf(en.target);
@@ -135,6 +136,10 @@
       if (bar) bar.style.width = `${((i + 1) / secs.length) * 100}%`;
     }), { threshold: 0.4 });
     secs.forEach((s) => railObs.observe(s));
+    // a section's picture takes on colour while the section holds the middle of the screen
+    const focusObs = new IntersectionObserver((es) => es.forEach((en) => en.target.classList.toggle('in-view', en.isIntersecting)),
+      { rootMargin: '-35% 0px -35% 0px' });
+    secs.forEach((s) => focusObs.observe(s));
   };
 
   // ---- the atom: two states of one scene ----
