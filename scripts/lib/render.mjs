@@ -244,11 +244,15 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
 </section>
 <div class="secs${timeline ? ' timeline' : ''}" style="--t:${esc(f.tint)}">${secs}</div>
 <nav class="rail" aria-label="Sections">${f.sections.map((s, n) => `<a href="${href('facet', f.id, s.id)}" title="${esc(s.title)}"><span class="vh">${pad(n + 1)} ${esc(s.title)}</span></a>`).join('')}</nav>
-<section class="facet-end band">
+<section class="facet-end band" style="--t:${esc(f.tint)}">
+  ${f.closer ? `<p class="closer">${fmt(f.closer)}</p>` : ''}
   ${(f.pinned || []).length ? `<h2>Pinned works</h2><ul class="pins">${f.pinned.filter((id) => workById[id]).map((id) => `<li><a href="${href('work', id)}" data-open-work="${esc(id)}">→ ${esc(workById[id].title)}</a></li>`).join('')}</ul>` : ''}
   ${f.id === 'forge' && site.contact.cv && !single ? `<p><a href="${base}${esc(site.contact.cv)}">Download CV (PDF)</a></p>` : ''}
   ${notes.filter((n) => n.facets.includes(f.id)).slice(0, 3).map((n) => `<p><a href="${href('note', n.slug)}">Note: ${esc(n.title)}</a></p>`).join('')}
-  <p class="end-nav"><a href="${href('facet', next.id)}">Next: ${esc(next.title)} →</a><a href="${href('lens', otherLens(f.lens))}">Switch to ${esc(lensName(otherLens(f.lens)))} →</a></p>
+  <nav class="ending" aria-label="Where next">
+    <a href="${href('facet', next.id)}"><small>Next facet</small><b>${esc(next.title)} →</b><i>${esc(next.subtitle)}</i></a>
+    <a href="${href('lens', otherLens(f.lens))}"><small>The other lens</small><b>${esc(lensName(otherLens(f.lens)))} →</b><i>${esc(otherLens(f.lens) === 'self' ? site.heroes.self.manifesto : site.manifesto)}</i></a>
+  </nav>
 </section>
 ${single ? '' : [...usedWorks].map((id) => workTemplate(workById[id])).join('')}`;
   };

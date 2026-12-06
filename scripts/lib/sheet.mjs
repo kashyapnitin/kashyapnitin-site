@@ -39,7 +39,7 @@ const dec = {
 const FACET_FIELDS = [
   ['ID (do not change)', 'id', 'text'], ['Lens', 'lens', 'text'], ['Order', 'order', 'text'],
   ['Status (published / writing)', 'status', 'text'], ['Title', 'title', 'text'], ['Subtitle', 'subtitle', 'text'],
-  ['Opener', 'opener', 'text'], ['Tint', 'tint', 'text'], ['Image', 'image', 'text'], ['Layout', 'layout', 'text'],
+  ['Opener', 'opener', 'text'], ['Closing line', 'closer', 'text'], ['Tint', 'tint', 'text'], ['Image', 'image', 'text'], ['Layout', 'layout', 'text'],
   ['Pinned works', 'pinned', 'list'],
 ];
 const SECTION_COLS = (timeline) => [
