@@ -1,0 +1,17 @@
+Facet settings,,,,,,,,
+ID (do not change),builder,,,,,,,
+Lens,craft,,,,,,,
+Order,1,,,,,,,
+Status (published / writing),published,,,,,,,
+Title,The Builder,,,,,,,
+Subtitle,"Making things that work, at scale.",,,,,,,
+Opener,I like things that work — and keep working when a hundred million people use them.,,,,,,,
+Tint,#4a6a8c,,,,,,,
+Image,,,,,,,,
+Layout,,,,,,,,
+Pinned works,"google-go, read-along, bharat-sahaiyak, kruti",,,,,,,
+,,,,,,,,
+State (written / planned),ID,Title,Story,Belief,Tags,Works shown,Thread (facet / section),Image
+written,engineer,Engineer,"My first real job, at Texas Instruments, was to build something that didn't exist yet: the company's first simulation engine for multi-core chips. No reference design, nobody to copy. [ADD: the night it first ran, or the bug that took a week.] It cut development time by 16% — and I learned to trust only what runs.","Code is honest. It works or it doesn't, and no slide can change that.","Rigorous, Curious, Patient",ti-papers,ideator / researcher,ti-desk
+written,product-builder,Product Builder,"At Google I was handed a question more than a product: what should search feel like for someone on a cheap phone and a patchy connection, using the internet for the first time? Google Go was our answer — light, voice-first, able to read pages aloud. [ADD: a user visit, a field trip, a decision you fought for.] It grew from zero to 120 million monthly users.","Build for the person at the end of the line, and everyone else is served too.","Empathetic, Persistent, Focused",google-go,traveller / explorer,
+written,platform-builder,Platform Builder,"Platforms are invisible when they work. At Samagra we built Bharat Sah'AI'yak, a shared AI layer that let farmers, teachers and citizens in five states ask questions in their own languages. At Krutrim I went one layer deeper — a sovereign cloud for India's AI. [ADD: the hardest trade-off you made on either.]","The best platforms make other people's work easier, and nobody thanks them for it. That's fine.","Systematic, Long-term, Patient",bharat-sahaiyak,seeker / right-effort,

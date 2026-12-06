@@ -1,0 +1,7 @@
+How to edit this sheet
+Change any text in place. Leave the column headers and the grey ID cells as they are; the import matches on them.
+"Lists (tags, facets, pinned works, works shown) are comma-separated. Thread is ""facet / section"". Links are one per line, ""label | url""."
+A facet tab has its settings at the top and one row per section below. Add a row to add a section; delete a row to remove it. Row order is the order on the site.
+"Set a section's State to ""planned"" to keep it as a placeholder that is not shown yet."
+Leave a cell empty to clear that field. Inline markdown such as *italics* and [links](https://…) works in story text.
+"When you are happy, ask Claude to import the sheet. Claude checks it, shows what changed and only then updates the site."

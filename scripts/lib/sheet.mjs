@@ -316,3 +316,17 @@ export function applyTabs(tabs, { write = false } = {}) {
   }
   return { log, warnings, changed };
 }
+
+// ---------- snapshot: the sheet as CSV files in sheet/, one per tab ----------
+const csvCell = (v) => { const t = String(v ?? ''); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+export function writeSnapshot(tabs, dir = path.join(ROOT, 'sheet')) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.csv')) fs.unlinkSync(path.join(dir, f));
+  tabs.forEach((t, i) => {
+    const slug = t.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const width = Math.max(1, ...t.rows.map((r) => r.length));
+    const body = t.rows.map((r) => Array.from({ length: width }, (_, c) => csvCell(r[c])).join(',')).join('\n');
+    fs.writeFileSync(path.join(dir, `${String(i + 1).padStart(2, '0')}-${slug}.csv`), body + '\n');
+  });
+  return path.relative(ROOT, dir) + '/';
+}
