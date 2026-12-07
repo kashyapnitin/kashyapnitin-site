@@ -5,7 +5,7 @@ name: Nitin Kashyap
 domain: kashyapnitin.com
 base: /              # change to /repo-name/ if served from a GitHub Pages project URL
 question: Who is Nitin?
-manifesto: A wandering atom in the soup.
+manifesto: A catalyst of the possible in the impossible.
 subline: Many crafts. One passion.
 
 intro: >-
@@ -16,8 +16,10 @@ intro: >-
   platform for 4M+ children in the remotest parts of Africa. Technology should work for
   those who need it the most and for those who stand to gain from it the most.
 
-# The Soul & Self lens has its own hero, the same scene seen from inside:
-# the atom is still (the eternal) while the soup appears and dissolves around it (maya).
+# Two heroes, one sentence shape, each built on a contradiction:
+# Craft — the atom as catalyst: it sparks a small reaction in each particle it reaches, then moves on.
+# Self — the same scene seen from inside: the atom is still (the permanent) while the soup appears
+# and dissolves around it (maya, the impermanent).
 heroes:
   craft:
     question: Who is Nitin, professionally?

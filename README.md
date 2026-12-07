@@ -1,6 +1,6 @@
 # Kashyapnitin.com
 
-*A wandering atom in the soup.* — Nitin Kashyap's personal website: a living manifesto, continuously updated, never finished.
+*A catalyst of the possible in the impossible.* — Nitin Kashyap's personal website: a living manifesto, continuously updated, never finished.
 
 ## How it works
 

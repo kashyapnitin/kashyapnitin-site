@@ -234,3 +234,29 @@ for (const [name, url, sel] of [['section photo', '/facets/builder/', '#engineer
     await page.close();
   });
 }
+
+test('desktop: the catalyst atom sparks a faint reaction that blooms and fades, and none in the Self lens', { skip: skip() }, async () => {
+  const page = await open('/', DESKTOP);
+  // Craft: within a while the atom reaches a particle; a glow appears, stays faint, and later fades away
+  let peak = 0, seen = false;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 20000 && !seen) {
+    const op = await page.$$eval('svg.atom .reactions circle', (cs) => Math.max(0, ...cs.map((c) => +c.getAttribute('opacity') || 0)));
+    if (op > 0) { seen = true; peak = op; }
+    await sleep(100);
+  }
+  assert.ok(seen, 'a reaction glow appears in the Craft lens');
+  for (let i = 0; i < 12; i++) {
+    peak = Math.max(peak, await page.$$eval('svg.atom .reactions circle', (cs) => Math.max(0, ...cs.map((c) => +c.getAttribute('opacity') || 0))));
+    await sleep(100);
+  }
+  assert.ok(peak <= 0.85, `the burst stays soft (peak opacity ${peak})`);
+  const outline = await page.$$eval('svg.atom .reactions circle', (cs) => cs.some((c) => getComputedStyle(c).stroke !== 'none'));
+  assert.equal(outline, false, 'the burst has no outline');
+  // Self: leftover glows fade out and no new reactions start
+  await page.click('.top [data-lens-link="self"]');
+  await sleep(6000);
+  const left = await page.$$eval('svg.atom .reactions circle', (cs) => cs.length);
+  assert.equal(left, 0, 'no reactions remain in the Self lens');
+  await page.close();
+});

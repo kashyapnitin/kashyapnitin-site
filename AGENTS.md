@@ -56,7 +56,7 @@ and are listed by `npm run validate`. Don't invent URLs — a link checker will 
 
 ## 7. Motion — one calm language
 
-The site moves like the wandering atom: unhurried, eased at both ends, never snapping. Every new element uses these templates.
+The site moves like the atom in the hero: unhurried, eased at both ends, never snapping. Every new element uses these templates.
 
 | Use | Template |
 |---|---|

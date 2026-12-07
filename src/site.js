@@ -143,18 +143,19 @@
   };
 
   // ---- the atom: two states of one scene ----
-  // Craft ("wander"): the atom roams the whole field toward random waypoints on a noisy course,
-  //   leaving a fading trail and lighting the particles it passes; the soup is still.
+  // Craft ("wander" — the catalyst): the atom travels from particle to particle on calm, curving paths.
+  //   Just before it touches one, the particle reacts — it brightens and a soft halo blooms — and the
+  //   atom turns onto a new heading. The glow fades slowly as it moves on; a faint trail lingers.
   // Self ("still"): the atom drifts calmly to the centre and rests, breathing — the eternal —
   //   while every particle of the soup is born, drifts and dissolves — maya, the impermanent.
   const atomScene = (svg) => {
     const me = $('.me', svg), trails = $('.trails', svg), halo = $('.halo', svg);
-    const streaks = $('.streaks', svg), meteorsG = $('.meteors', svg);
+    const streaks = $('.streaks', svg), meteorsG = $('.meteors', svg), reactG = $('.reactions', svg);
     if (!me || !trails) return null;
     const rand = (a, b) => a + Math.random() * (b - a);
     const dots = $$('.soup circle', svg).map((c) => ({
       el: c, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), base: +c.getAttribute('opacity') || 0.3,
-      near: false, age: 0, life: 1, vx: 0, vy: 0,
+      r0: +c.getAttribute('r') || 1.5, near: false, age: 0, life: 1, vx: 0, vy: 0, cool: 0, lit: 0,
     }));
     const NS = 'http://www.w3.org/2000/svg';
     const SEGS = 8, MAX_PTS = 420, LO = 40, HI = 560, CX = 300, CY = 300;
@@ -168,7 +169,42 @@
     let tx = 0, ty = 0, nextPick = 0, prev = 0, lastPt = 0, raf = 0, running = false;
     let mode = 'wander', modeT = 0;
     const pts = [[x, y]];
-    const pick = (t) => { tx = rand(LO, HI); ty = rand(LO, HI); nextPick = t + rand(5000, 11000); };
+    // The catalyst chooses its next particle: near enough to reach calmly, roughly ahead (no sharp
+    // reversals), inside the field, and not one it has just reacted with.
+    let target = null;
+    const pick = (t) => {
+      const ok = (d) => d.x > LO && d.x < HI && d.y > LO && d.y < HI && d.cool < t;
+      const ahead = (d) => { let a = Math.atan2(d.y - y, d.x - x) - h; a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a); };
+      let pool = dots.filter((d) => ok(d) && Math.hypot(d.x - x, d.y - y) > 60 && Math.hypot(d.x - x, d.y - y) < 180 && ahead(d) < 1.9);
+      if (!pool.length) pool = dots.filter((d) => ok(d) && Math.hypot(d.x - x, d.y - y) > 40);
+      target = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+      if (target) { tx = target.x; ty = target.y; } else { tx = rand(LO, HI); ty = rand(LO, HI); }
+      nextPick = t + rand(9000, 14000);           // if it can't arrive in time, it chooses again
+    };
+    // A reaction: the particle brightens and a soft halo blooms around it, then both fade over a breath.
+    const reactions = [];
+    // Like a distant supernova: a quick, soft brightening, then a slow blow-out — the light spreads and
+    // thins until it is gone. No outline: the burst is a radial gradient that fades to nothing at its edge.
+    const BLOOM = cssTime('--t-touch'), FADE = cssTime('--t-breath') + cssTime('--t-slow');
+    const react = (d, t) => {
+      d.cool = t + 20000; d.lit = t + BLOOM; d.el.classList.add('react');
+      const el = document.createElementNS(NS, 'circle');
+      el.setAttribute('cx', d.x.toFixed(1)); el.setAttribute('cy', d.y.toFixed(1));
+      reactG.appendChild(el);
+      reactions.push({ el, d, t0: t });
+    };
+    const stepReactions = (t) => {
+      for (let i = reactions.length - 1; i >= 0; i--) {
+        const q = reactions[i], e = t - q.t0, k = Math.min(1, e / (BLOOM + FADE));
+        if (q.d.lit && t > q.d.lit) { q.d.lit = 0; q.d.el.classList.remove('react'); }   // CSS eases the particle back
+        if (k >= 1) { q.el.remove(); reactions.splice(i, 1); continue; }
+        const spread = 1 - (1 - k) ** 3;                       // expands fast at first, then drifts outward
+        const u = (e - BLOOM) / FADE;
+        const fade = e < BLOOM ? ease(e / BLOOM) : (1 - u) ** 1.8; // brightens, then thins away slowly
+        q.el.setAttribute('r', (q.d.r0 * 2 + 6 + 46 * spread).toFixed(2));
+        q.el.setAttribute('opacity', (0.8 * fade).toFixed(3));
+      }
+    };
     const place = () => me.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     const drawTrail = () => {
       const per = Math.ceil(pts.length / SEGS);
@@ -217,21 +253,20 @@
     };
     const stepWander = (t, dt) => {
       const ramp = ease(Math.min(1, (t - modeT) / 3500));     // sets off slowly after resting
-      if (!nextPick || t > nextPick || Math.hypot(tx - x, ty - y) < 30) pick(t);
+      const dist = Math.hypot(tx - x, ty - y);
+      if (target && dist < 20) { react(target, t); pick(t); }      // just before contact: the reaction, then a new heading
+      else if (!nextPick || t > nextPick || (!target && dist < 30)) pick(t);
       let diff = Math.atan2(ty - y, tx - x) - h;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      h += Math.max(-0.9 * dt, Math.min(0.9 * dt, diff)) + (Math.random() - 0.5) * 2.2 * dt;
-      const v = (26 + 10 * Math.sin(t / 4100) + 5 * Math.sin(t / 1700)) * ramp;
+      h += Math.max(-1.1 * dt, Math.min(1.1 * dt, diff)) + (Math.random() - 0.5) * 0.9 * dt;
+      const near = Math.min(1, Math.hypot(tx - x, ty - y) / 60);  // eases a little as it arrives
+      const v = (26 + 8 * Math.sin(t / 4100) + 4 * Math.sin(t / 1700)) * ramp * (0.7 + 0.3 * near);
       x = Math.min(HI + 20, Math.max(LO - 20, x + Math.cos(h) * v * dt));
       y = Math.min(HI + 20, Math.max(LO - 20, y + Math.sin(h) * v * dt));
       if (t - lastPt > 90) {
         pts.push([x, y]);
         if (pts.length > MAX_PTS) pts.shift();
         drawTrail();
-        for (const d of dots) {
-          const n = Math.hypot(d.x - x, d.y - y) < 34;
-          if (n !== d.near) { d.near = n; d.el.classList.toggle('near', n); }
-        }
         lastPt = t;
       }
     };
@@ -263,6 +298,7 @@
       const dt = Math.min(0.05, (t - (prev || t)) / 1000);
       prev = t;
       if (mode === 'wander') stepWander(t, dt); else stepStill(t, dt);
+      stepReactions(t);                         // glows always finish fading, even after a lens switch
       place();
       raf = requestAnimationFrame(step);
     };
@@ -273,16 +309,31 @@
       mode = m; modeT = performance.now();
       svg.classList.toggle('still', m === 'still');
       if (m === 'still') {
-        dots.forEach((d) => { if (d.near) { d.near = false; d.el.classList.remove('near'); } rebirth(d, true); });
+        dots.forEach((d) => { if (d.near) { d.near = false; d.el.classList.remove('near'); } d.lit = 0; d.el.classList.remove('react'); rebirth(d, true); });
+        if (instant || reduceMotion) { reactions.splice(0).forEach((q) => q.el.remove()); if (glowEl) { glowEl.remove(); glowEl = null; } }
         if (instant || reduceMotion) { x = CX; y = CY; pts.length = 0; pts.push([x, y]); drawTrail(); }
       } else {
         halo.setAttribute('r', 26); halo.style.opacity = '';
         meteors.splice(0).forEach((m) => m.el.remove()); nextMeteor = 0;
         dots.forEach((d) => d.el.setAttribute('opacity', d.base));   // the soup settles (CSS eases it)
-        h = rand(0, Math.PI * 2); nextPick = 0; pts.length = 0; pts.push([x, y]);
+        dots.forEach((d) => { d.cool = 0; });
+        h = rand(0, Math.PI * 2); nextPick = 0; target = null; pts.length = 0; pts.push([x, y]);
+        if (reduceMotion) stillGlow();
       }
       place();
     };
+    // Reduced motion: no movement — one particle beside the atom holds a soft, steady glow.
+    let glowEl = null;
+    const stillGlow = () => {
+      const d = dots.filter((q) => q.x > LO && q.x < HI && q.y > LO && q.y < HI)
+        .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+      if (!d) return;
+      react(d, 0); d.lit = 0;
+      const q = reactions[reactions.length - 1];
+      q.el.setAttribute('r', (d.r0 * 2 + 16).toFixed(2)); q.el.setAttribute('opacity', '0.35');
+      reactions.pop(); glowEl = q.el;             // it stays; nothing animates it
+    };
+    if (reduceMotion && mode === 'wander') stillGlow();
     place();
     if ('IntersectionObserver' in window) {
       const atomObs = new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? start() : stop())));

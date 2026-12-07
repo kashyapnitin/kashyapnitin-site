@@ -113,16 +113,19 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <p class="small">Last wandered: ${lastWandered ? monthYear(lastWandered) : '—'}</p>
 </footer>`;
 
-  // Wandering-atom picture for the landing hero: a seeded random walk through a soup of dots.
+  // Catalyst-atom picture for the landing hero: a seeded soup of dots; the atom moves live in the browser.
   const heroArt = () => {
     let s = 7;
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const dots = Array.from({ length: 150 }, () =>
       `<circle cx="${(rnd() * 600).toFixed(1)}" cy="${(rnd() * 600).toFixed(1)}" r="${(0.8 + rnd() ** 2 * 3.4).toFixed(1)}" opacity="${(0.14 + rnd() * 0.42).toFixed(2)}"/>`).join('');
-    // The atom's path is generated live in the browser (src/site.js): a random wander across the whole field.
-    return `<svg class="atom" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A single atom wandering at random through a field of particles">
+    // The atom's path is generated live in the browser (src/site.js): it travels from particle to particle,
+    // sparking a faint reaction at each one before heading off in a new direction.
+    return `<svg class="atom" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A single atom moving through a field of particles, sparking a faint glow in each one it reaches">
+  <defs><radialGradient id="atom-burst"><stop offset="0" class="burst-core" stop-opacity=".95"/><stop offset=".15" class="burst-glow" stop-opacity=".6"/><stop offset=".45" class="burst-glow" stop-opacity=".24"/><stop offset="1" class="burst-glow" stop-opacity="0"/></radialGradient></defs>
   <g class="streaks"></g>
   <g class="soup">${dots}</g>
+  <g class="reactions"></g>
   <g class="meteors"></g>
   <g class="trails"></g>
   <g class="me" transform="translate(300 300)"><circle r="26" class="halo"/><g class="orbits"><ellipse rx="19" ry="6.5" class="orbit"/><ellipse rx="19" ry="6.5" class="orbit o2"/></g><circle r="7.5" class="core"/></g>

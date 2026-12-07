@@ -1,7 +1,7 @@
 /*
 VOICE   unhurried, editorial, honest — a personal manifesto, not a résumé
 IDEA    a printed monograph: plates (photos) facing short essays, one per page
-PICTURE a single atom wandering through a soup of particles; facet tiles in B&W that bloom into colour
+PICTURE a single atom moving through a soup of particles, sparking small reactions as it goes; facet tiles in B&W that bloom into colour
 COLOUR  near-black ink on clean white; colour belongs only to facets (cool for Craft, warm for Self)
 TYPE    Newsreader for voice and story; Inter for navigation and labels
 LAYOUT  sticky top bar; full-width bands; facet pages snap section by section, plate left, text right
@@ -63,8 +63,8 @@ html.on-landing.over-hero .lens{border-color:#2c2e35}
 html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0b0c0f}
 
 /* landing */
-/* The hero is night-sky dark in every theme: the atom wanders through its soup */
-.hero{--hi:#e7ecf4;--lo:#8f9bad;--soup:#c9d5e8;--core:#eef3fc;--halo:#9db4d8;--trail:#c9d5e8;--meteor:#f1f6ff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(88svh - var(--top));background:radial-gradient(ellipse at 78% 45%,#18212d 0,#0a0d12 62%);color:var(--hi);color-scheme:dark}
+/* The hero is night-sky dark in every theme: the atom moves through its soup as a catalyst */
+.hero{--hi:#e7ecf4;--lo:#8f9bad;--soup:#c9d5e8;--core:#eef3fc;--halo:#9db4d8;--trail:#c9d5e8;--meteor:#f1f6ff;--glow:#f2dfb8;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(88svh - var(--top));background:radial-gradient(ellipse at 78% 45%,#18212d 0,#0a0d12 62%);color:var(--hi);color-scheme:dark}
 .hero .who{margin:0 0 18px}
 .hero .who em{font:italic 400 clamp(18px,1.7vw,22px)/1.3 var(--serif);color:var(--lo)}
 .hero .manifesto{font:300 clamp(46px,7.2vw,96px)/1.05 var(--serif);letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -90,6 +90,10 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 .atom{width:100%;height:100%;display:block;overflow:visible}
 .atom .soup circle{fill:var(--soup);transition:opacity var(--t-breath) var(--ease-calm),fill var(--t-breath) var(--ease-calm)}
 .atom .soup circle.near{fill:#fff;transition:opacity var(--t-calm) var(--ease-arrive),fill var(--t-calm) var(--ease-arrive)}
+.atom .soup circle.react{fill:#fff6e4;opacity:.95;transition:opacity var(--t-touch) var(--ease-arrive),fill var(--t-touch) var(--ease-arrive)}
+.atom .reactions circle{fill:url(#atom-burst);stroke:none}
+.atom .burst-core{stop-color:#fffaf0}
+.atom .burst-glow{stop-color:var(--glow)}
 .atom .trails path{fill:none;stroke:var(--trail);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 .atom .core{fill:var(--core)}
 .atom .halo{fill:var(--halo);opacity:.1}
