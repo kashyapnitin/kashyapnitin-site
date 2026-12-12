@@ -38,20 +38,23 @@ sections:
     title: Texas Instruments, India
     when: 2001–2004
     meta: Engineer → Senior Design Engineer. Multi-core simulation at TI.
-    story: "Promotion came early, but the real lesson was quieter: ownership is doing the
-      unglamorous part well — the migration nobody notices because it caused zero
-      delay."
+    story: "First real job, First time in Bengaluru. New friends, New colleagues. Lots of
+      fun, lots of learning. Working on first ever multi core chip simulators - was a
+      great lesson on how to build modular. Along came som etechnical papers and even a
+      chance to edit TI's employee magazine!"
     artifacts: []
     image: ti-door
   - id: adobe
     title: Adobe Systems, India
-    when: 2004-2007
-    meta: Computer Scientist --> r Computer Scientist.
+    when: 2004–2007
+    meta: Computer Scientist → Senior Computer Scientist.
 
       AIX, PHP, Server side stuff and Enterprise document security at Adobe.
     artifacts: []
     story: Promotion came early, but the real lesson was that ownership is doing the
-      unglamorous part well — the migration nobody notices because it caused zero delay.
+      unglamorous part well — the migration that caused zero delay. Honed teh skills on
+      building teams and guiding them. Also felt curious about What do Product managers
+      do? Why do they get to decide what should be done on the product :)
 
   - id: iim-calcutta
     title: IIM Calcutta
