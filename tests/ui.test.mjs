@@ -143,7 +143,7 @@ test('phone: the first screen shows the hero text at the bottom and the beliefs 
     const page = await open(url, PHONE);
     const m = await page.evaluate(() => {
       const hero = document.querySelector('.hero').getBoundingClientRect();
-      const text = [...document.querySelectorAll('.hero-text')].find((t) => t.getClientRects().length).getBoundingClientRect();
+      const h = document.querySelector('.hero'); const text = h.querySelector(`[data-hero="${h.dataset.shown}"]`).getBoundingClientRect();
       const h2 = document.querySelector('.beliefs h2').getBoundingClientRect();
       return { gap: hero.bottom - text.bottom, h2: h2.bottom, vh: innerHeight };
     });
@@ -280,50 +280,82 @@ test('no page squeezes its text on wide or full-HD screens', { skip: skip() }, a
   assert.deepEqual(problems, []);
 });
 
-// Phone hero: headline and subline first; the first screen holds still while the question and paragraph come in,
-// and only then does the page scroll.
-test('phone: hero words arrive while the first screen holds still, then the page scrolls', { skip: skip() }, async () => {
+// Phone hero: the words wait below the edge; dragging moves them with the finger while the page holds still;
+// a flick hands them to a spring that settles and locks them; a short slow drag eases them back; then the page scrolls.
+const heroState = (page) => page.evaluate(() => {
+  const hero = document.querySelector('.hero'), shown = hero.querySelector(`[data-hero="${hero.dataset.shown}"]`);
+  const edge = hero.querySelector('.hero-texts').getBoundingClientRect().bottom;
+  const intro = shown.querySelector('.intro').getBoundingClientRect();
+  return { introVisible: Math.max(0, Math.min(intro.bottom, edge) - intro.top), introH: intro.height,
+    who: parseFloat(getComputedStyle(shown.querySelector('.who')).opacity), y: scrollY,
+    beliefs: Math.round(document.querySelector('.beliefs h2').getBoundingClientRect().top),
+    revealing: hero.classList.contains('revealing') };
+});
+// a touch drag through the page's own event handlers (CDP touch events)
+async function drag(page, fromY, toY, ms, steps = Math.max(2, Math.round(ms / 16))) {
+  const cdp = await page.createCDPSession();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: fromY }] });
+  for (let k = 1; k <= steps; k++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: fromY + ((toY - fromY) * k) / steps }] });
+    await sleep(ms / steps);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+test('phone: hero words follow a slow drag, ease back if let go early, and lock after a flick', { skip: skip() }, async () => {
   for (const url of ['/', '/self/']) {
     const page = await open(url, PHONE);
-    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
-    const state = () => page.evaluate(() => {
-      const hero = document.querySelector('.hero'), shown = hero.querySelector(`[data-hero="${hero.dataset.shown}"]`);
-      const edge = hero.querySelector('.hero-texts').getBoundingClientRect().bottom;
-      const intro = shown.querySelector('.intro').getBoundingClientRect();
-      return { introVisible: Math.max(0, Math.min(intro.bottom, edge) - intro.top), introH: intro.height,
-        subIn: shown.querySelector('.sub').getBoundingClientRect().bottom <= edge + 0.5,
-        who: parseFloat(getComputedStyle(shown.querySelector('.who')).opacity),
-        beliefs: Math.round(document.querySelector('.beliefs h2').getBoundingClientRect().top),
-        revealing: hero.classList.contains('revealing') };
-    });
-    const s0 = await state();
-    assert.ok(s0.subIn, `${url}: the subline should show on first open`);
-    assert.equal(s0.introVisible, 0, `${url}: the paragraph should be hidden on first open (${s0.introVisible}px showing)`);
+    const s0 = await heroState(page);
+    assert.equal(s0.introVisible, 0, `${url}: the paragraph should wait out of sight on first open`);
     assert.equal(s0.who, 0, `${url}: the question should be hidden on first open`);
-    await page.evaluate(() => scrollTo(0, 110)); await sleep(900);
-    const s1 = await state();
-    assert.ok(s1.introVisible > 0 && s1.introVisible < s1.introH, `${url}: part-way, the paragraph should be partly out`);
-    assert.ok(Math.abs(s1.beliefs - s0.beliefs) <= 1, `${url}: "My beliefs" moved ${s1.beliefs - s0.beliefs}px while the words were coming in — it should hold still`);
-    // smooth: a sudden scroll is followed, not jumped to
-    await page.evaluate(() => scrollTo(0, 230));
-    await sleep(30);
-    const mid = await state();
-    await sleep(900);
-    const s2 = await state();
-    assert.ok(mid.introVisible < s2.introVisible || !s2.revealing, `${url}: the words should ease toward the scroll, not jump`);
-    await page.evaluate(() => scrollTo(0, 1200)); await sleep(1200);
-    const s3 = await state();
-    assert.equal(s3.revealing, false, `${url}: once out, the words should lock into the normal layout`);
-    assert.equal(s3.who, 1);
-    assert.ok(s3.beliefs < s0.beliefs - 200, `${url}: after the reveal, the page should scroll on`);
+    // a short, slow drag: the words follow the finger, the page holds still, and on release they ease back
+    await drag(page, 600, 560, 500);
+    const s1 = await heroState(page);
+    assert.ok(s1.introVisible > 0, `${url}: a slow drag should move the words with the finger`);
+    assert.equal(s1.y, 0, `${url}: the page should hold still while the words move`);
+    await sleep(1400);
+    assert.equal((await heroState(page)).introVisible, 0, `${url}: let go early and slowly, the words should ease back`);
+    // a quick flick: the spring carries them the rest of the way and locks them
+    await drag(page, 600, 480, 0, 2);                       // two quick moves: a real flick's speed
+    await sleep(1600);
+    const s2 = await heroState(page);
+    assert.equal(s2.revealing, false, `${url}: after a flick the words should settle and lock`);
+    assert.ok(Math.abs(s2.introVisible - s2.introH) < 1.5, `${url}: the paragraph should be fully out`);
+    assert.equal(s2.who, 1);
+    assert.equal(s2.y, 0);
+    assert.equal(s2.beliefs, s0.beliefs, `${url}: "My beliefs" should not move during the reveal`);
+    await page.mouse.move(200, 400);
+    await page.mouse.wheel({ deltaY: 400 });
+    await sleep(700);
+    assert.ok((await heroState(page)).y > 100, `${url}: once the words lock, the page should scroll`);
     await page.close();
   }
+});
+
+test('phone: the mouse wheel reveals the hero words too', { skip: skip() }, async () => {
+  const page = await open('/', PHONE);
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel({ deltaY: 160 });
+  await sleep(1600);
+  const s = await heroState(page);
+  assert.equal(s.revealing, false);
+  assert.equal(s.y, 0, 'the wheel should bring the words in before moving the page');
+  await page.close();
+});
+
+test('phone: Craft and Self keep the hero the same height', { skip: skip() }, async () => {
+  const page = await open('/', PHONE);
+  const m = () => page.evaluate(() => [document.querySelector('.hero').offsetHeight, Math.round(document.querySelector('.beliefs').getBoundingClientRect().bottom)]);
+  const before = await m();
+  await page.click('.top [data-lens-link="self"]');
+  await sleep(3000);
+  assert.deepEqual(await m(), before, 'switching lenses changed the hero or beliefs height');
+  await page.close();
 });
 
 test('phone + reduced motion: the hero shows everything at once', { skip: skip() }, async () => {
   const page = await open('/', PHONE, { reducedMotion: true });
   assert.equal(await page.$eval('.hero', (el) => el.classList.contains('revealing')), false);
-  assert.equal(await page.$eval('.first', (el) => el.classList.contains('pinning')), false);
   assert.equal(await page.$eval('[data-hero="craft"] .who', (el) => getComputedStyle(el).opacity), '1');
   await page.close();
 });

@@ -449,56 +449,104 @@
     restart();
   });
 
-  // ---- phone hero: the words arrive before the page moves ----
-  // On a phone the first screen (hero + beliefs) is pinned while the reader's first scroll brings the words in:
-  // the headline and subline are there from the start, the question fades in and the paragraph rises from the
-  // hero's lower edge while the field behind drifts slower (parallax). Only when the paragraph is fully out does
-  // the page itself begin to scroll. The movement eases toward the scroll position each frame (no jumps) and uses
-  // transforms only. Skipped for reduced motion and on wider screens. tests/ui.test.mjs guards it.
+  // ---- phone hero: the words come in by hand, and physics finishes the job ----
+  // On a phone the hero opens with the headline and subline; the question and paragraph wait below the hero's
+  // lower edge, and the page holds still until they are in. Dragging (or wheeling) moves the words directly with
+  // the gesture — scroll-driven. Letting go hands them to a damped spring that keeps the gesture's speed: a quick
+  // flick, or a release past a third of the way, carries them up to settle and lock; a short slow drag eases them
+  // back down. Once locked, the page scrolls as normal. Any other scroll (a link, the arrow) brings them in at once.
+  // Transforms only; skipped for reduced motion and wider screens. tests/ui.test.mjs guards it.
   const phone = matchMedia('(max-width: 820px)');
-  const smoother = (x) => x * x * x * (x * (x * 6 - 15) + 10);
-  let revealCur = null, revealRaf = 0, revealT = 0;
+  let held = false, locked = false, x = 0, v = 0, springRaf = 0, settleTimer = 0;
+  let touchY = null, lastY = 0, lastT = 0, wheelT = 0;
   const visibleHero = () => $$('.hero').find((h) => h.offsetParent !== null);
-  const revealOff = (hero, first) => {
-    if (first) { first.classList.remove('pinning'); first.style.removeProperty('--run'); }
-    if (hero) { hero.classList.remove('revealing'); ['--lift', '--who', '--drift'].forEach((v) => hero.style.removeProperty(v)); }
-    revealCur = null;
-  };
-  const revealFrame = (t) => {
-    revealRaf = 0;
-    const hero = visibleHero(), first = hero && hero.closest('.first');
-    if (!hero || !first) return;
+  const dropOf = (hero) => {
     const shown = $(`[data-hero="${hero.dataset.shown}"]`, hero);
     const sub = shown && $('.sub', shown), intro = shown && $('.intro', shown);
-    if (!phone.matches || reduceMotion || !sub || !intro) { revealOff(hero, first); return; }
-    const drop = intro.offsetTop + intro.offsetHeight - (sub.offsetTop + sub.offsetHeight);
-    const run = Math.round(drop * 1.1);                       // scroll spent bringing the words in, page held still
-    first.style.setProperty('--run', `${run}px`);
-    first.classList.add('pinning');
-    const y = Math.max(0, scrollY);
-    const target = Math.min(1, y / run);
-    const dt = revealT ? Math.min(64, t - revealT) : 16.7; revealT = t;
-    if (revealCur === null) revealCur = target;
-    revealCur += (target - revealCur) * (1 - Math.pow(1 - 0.18, dt / 16.7));
-    if (Math.abs(target - revealCur) < 0.002) revealCur = target;
-    const e = smoother(revealCur);
-    hero.style.setProperty('--drift', `${(-Math.min(y, run) * 0.22).toFixed(1)}px`);
-    if (revealCur >= 1) {
-      hero.classList.remove('revealing');
-      hero.style.removeProperty('--lift'); hero.style.removeProperty('--who');
-    } else {
-      hero.classList.add('revealing');
-      hero.style.setProperty('--lift', `${(drop * (1 - e)).toFixed(2)}px`);
-      hero.style.setProperty('--who', Math.min(1, Math.max(0, (e - 0.35) / 0.65)).toFixed(3));
-    }
-    if (revealCur !== target) revealRaf = requestAnimationFrame(revealFrame); else revealT = 0;
+    return sub && intro ? intro.offsetTop + intro.offsetHeight - (sub.offsetTop + sub.offsetHeight) : 0;
   };
-  const queueReveal = () => { if (!revealRaf) revealRaf = requestAnimationFrame(revealFrame); };
-  addEventListener('scroll', queueReveal, { passive: true });
-  addEventListener('resize', queueReveal);
-  phone.addEventListener?.('change', queueReveal);
-  root.addEventListener('lenschange', queueReveal);
-  revealFrame(performance.now());
+  const paint = (hero) => {
+    if (locked) {
+      hero.classList.remove('revealing');
+      ['--lift', '--who', '--drift'].forEach((p) => hero.style.removeProperty(p));
+      return;
+    }
+    hero.classList.add('revealing');
+    hero.style.setProperty('--lift', `${(dropOf(hero) * (1 - x)).toFixed(2)}px`);
+    hero.style.setProperty('--who', Math.min(1, Math.max(0, (x - 0.3) / 0.6)).toFixed(3));
+    hero.style.setProperty('--drift', `${(-36 * Math.min(1, Math.max(0, x))).toFixed(1)}px`);
+  };
+  const stopSpring = () => { cancelAnimationFrame(springRaf); springRaf = 0; };
+  const lock = (hero) => { stopSpring(); held = false; locked = true; x = 1; v = 0; paint(hero); };
+  const spring = (target) => {                 // a gently under-damped spring that starts at the gesture's speed
+    const hero = visibleHero(); if (!hero) return;
+    stopSpring();
+    let last = performance.now();
+    const k = 70, c = 2 * Math.sqrt(k) * 0.82;
+    const step = (t) => {
+      const dt = Math.min(0.032, (t - last) / 1000); last = t;
+      v += (-k * (x - target) - c * v) * dt; x += v * dt;
+      if (Math.abs(x - target) < 0.002 && Math.abs(v) < 0.02) {
+        x = target; v = 0; springRaf = 0;
+        if (target === 1) lock(hero); else paint(hero);
+        return;
+      }
+      paint(hero);
+      springRaf = requestAnimationFrame(step);
+    };
+    springRaf = requestAnimationFrame(step);
+  };
+  const letGo = () => spring(x > 0.33 || v > 1.4 ? 1 : 0);
+  const moveBy = (px, dtMs) => {               // follow the gesture: px of travel, in the downward-scroll sense
+    const hero = visibleHero(); if (!hero) return;
+    const drop = dropOf(hero) || 1;
+    stopSpring();
+    const nx = Math.min(1, Math.max(0, x + px / (drop * 1.1)));
+    v = dtMs > 0 ? 0.6 * v + 0.4 * ((nx - x) / (dtMs / 1000)) : v;
+    x = nx;
+    if (x >= 1) { lock(hero); return; }
+    paint(hero);
+  };
+  const start = () => {
+    const hero = visibleHero();
+    if (!hero || !phone.matches || reduceMotion || scrollY > 4 || !dropOf(hero) || locked) {
+      if (hero && !held) { locked = true; paint(hero); }
+      return;
+    }
+    held = true; x = 0; v = 0; paint(hero);
+  };
+  addEventListener('touchstart', (e) => {
+    touchY = lastY = e.touches[0].clientY; lastT = performance.now();
+    if (held) stopSpring();
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!held || touchY === null || scrollY > 4) return;
+    const y = e.touches[0].clientY, t = performance.now();
+    const dy = lastY - y;                                   // finger up = words up
+    if (x <= 0 && dy <= 0) { lastY = y; lastT = t; return; } // pulling down at the top: leave it to the browser
+    e.preventDefault();
+    moveBy(dy, t - lastT);
+    lastY = y; lastT = t;
+  }, { passive: false });
+  addEventListener('touchend', () => { touchY = null; if (held && !springRaf) letGo(); }, { passive: true });
+  addEventListener('touchcancel', () => { touchY = null; if (held && !springRaf) letGo(); }, { passive: true });
+  addEventListener('wheel', (e) => {
+    if (!held || scrollY > 4 || (x <= 0 && e.deltaY <= 0)) return;
+    e.preventDefault();
+    const t = performance.now();
+    moveBy(e.deltaY * 0.6, wheelT ? Math.min(120, t - wheelT) : 16); wheelT = t;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => { wheelT = 0; if (held && !springRaf) letGo(); }, 140);
+  }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (!held || !['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key) || e.target.closest?.('input,textarea')) return;
+    e.preventDefault(); v = 2; spring(1);
+  });
+  addEventListener('scroll', () => { if (held && scrollY > 4) { v = Math.max(v, 2); spring(1); } }, { passive: true });
+  addEventListener('resize', () => { const h = visibleHero(); if (h && held) paint(h); });
+  phone.addEventListener?.('change', () => { if (!phone.matches) { const h = visibleHero(); held = false; locked = true; stopSpring(); if (h) paint(h); } });
+  root.addEventListener('lenschange', () => { const h = visibleHero(); if (h && held) paint(h); });
+  start();
 
   // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);

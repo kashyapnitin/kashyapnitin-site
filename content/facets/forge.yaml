@@ -92,7 +92,7 @@ sections:
     when: 2015–2019
     meta: Product Manager → Senior Product Manager. Google Publisher Tags, Google Go.
     story: At Google's scale, a small decision touches millions of lives. Scale is a
-      responsibility, not a trophy. Read Along made that personal.
+      responsibility, not a trophy.
     artifacts: []
     thread: { facet: builder, section: product-builder }
     mark: G·UK
@@ -102,6 +102,7 @@ sections:
     meta: Group Product Manager. Google Read Along, Google Classroom.
     artifacts: []
     mark: G·IN
+    story: Read Along made scale personal.
 
   - id: samagra
     title: Samagra Governance, India
