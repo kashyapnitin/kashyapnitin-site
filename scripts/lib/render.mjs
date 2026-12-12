@@ -82,6 +82,9 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   };
   const visual = (f, v, seed) => pictures(v, 'photo') || placeholder(f, seed);
 
+  // A timeline entry's mark: its own short form (mark:), or the initials of its name
+  const markOf = (s) => s.mark || String(s.title).split(',')[0].split(/\s+/).filter((w) => /^[A-Z]/.test(w) && !/^(And|Of|The|Company|Systems)$/.test(w)).map((w) => w[0]).join('').slice(0, 4);
+
   // ---------- shared pieces ----------
   const lensName = (l) => site.lenses[l].name;
   const otherLens = (l) => (l === 'craft' ? 'self' : 'craft');
@@ -231,7 +234,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const secs = f.sections.map((s, n) => `<section class="sec${timeline ? ' tl' : ''}${timeline && imageIds(s.image).length ? ' has-photo' : ''}" data-sec="${esc(s.id)}"${single ? '' : ` id="${esc(s.id)}"`}>
   ${timeline ? '' : `<div class="sec-visual">${visual(f, s.image, n + 1)}</div>`}
   <div class="sec-copy">
-    <p class="num">${pad(n + 1)} / ${esc(s.title)}${s.when ? ` <span>${esc(s.when)}</span>` : ''}</p>
+    ${timeline ? `<div class="tl-head"><span class="tl-mark" aria-hidden="true">${esc(markOf(s))}</span>` : ''}<p class="num">${pad(n + 1)} / ${esc(s.title)}${s.when ? ` <span>${esc(s.when)}</span>` : ''}</p>${timeline ? '</div>' : ''}
     ${s.meta ? `<p class="meta">${fmt(s.meta)}</p>` : ''}
     ${timeline && imageIds(s.image).length ? `<figure class="tl-photo">${pictures(s.image, 'tl-img')}</figure>` : ''}
     ${s.story ? `<p class="story">${fmt(s.story)}</p>` : ''}

@@ -108,6 +108,9 @@ Works, then one tab per facet (settings on top, one row per section below).
   Make every fix in the Google Sheet as well as the YAML, so the next import keeps it. Keep his voice: never
   rewrite a sentence's meaning. When a fix is a judgement about style or meaning rather than clear-cut, ask him
   first. Tell him what was fixed.
+- **Writing to the sheet:** read the exact cells first (`get_values` with an A1 range) and write back to those same
+  A1 addresses with `update_values`. Never work out row or column numbers by hand. After writing, read the range
+  again and check that every untouched field is unchanged before importing.
 - **Versioned:** every `--write` import also saves the sheet as CSV files in `sheet/` (one per tab). Commit them with the
   content change, so the git history of `sheet/` is the history of the sheet.
 - **Refresh the sheet from the YAML:** `npm run sheet:export` writes `tmp/sheet-tabs.json`; rebuild the workbook from it.

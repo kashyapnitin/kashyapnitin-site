@@ -49,6 +49,7 @@ const SECTION_COLS = (timeline) => [
   ...(timeline ? [['When', 'when', 'text'], ['Meta', 'meta', 'text']] : []),
   ['Story', 'story', 'text'], ['Belief', 'belief', 'text'], ['Tags', 'tags', 'list'],
   ['Works shown', 'artifacts', 'works'], ['Thread (facet / section)', 'thread', 'thread'], ['Image', 'image', 'images'],
+  ...(timeline ? [['Mark', 'mark', 'text']] : []),
 ];
 const WORK_COLS = [
   ['ID (do not change)', 'id', 'text'], ['Title', 'title', 'text'], ['Type', 'type', 'text'], ['Year', 'year', 'text'],

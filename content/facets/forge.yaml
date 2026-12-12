@@ -7,22 +7,22 @@ subtitle: Where I was shaped.
 tint: "#55585e"            # graphite
 image: null
 layout: timeline           # shorter sections on a vertical timeline
-opener: Ten places, twenty-five years. Continuous learning.
+opener: A dozen-odd places, twenty-five years. Continuous learning, continuous evolution.
 
 sections:
   - id: pec
     title: Punjab Engineering College, Chandigarh
     when: 1997–2001
-    meta: "BE Computer Science: Gold medal; Silver medal for my thesis on fuzzy image edge
-      detection."
+    meta: "BE Computer Science: gold medallist. Silver medal for my thesis on fuzzy image
+      edge detection."
     story: >-
-      From the last candidate to get a seat in Computer Science to topping the class -
+      From the last candidate to get a seat in Computer Science to topping the class —
       the journey was of discovering, learning, creating and enjoying. The wonders of
       programming from "Let us C" to "Donald Knuth", from floppy disks and 256MB RAM
       systems to the onset of CDs and PC Mag, from the delight of digital image
       processing and the pride of winning first prizes at numerous technical
       competitions including at the prestigious IITs, and from the scares of Y2K to the
-      highs of landing your first job - what a roller coaster ride it was!
+      highs of landing your first job — what a roller coaster ride it was!
     thread: { facet: maker, section: photographer }
     image:
       - pec-hostel
@@ -34,6 +34,7 @@ sections:
       - pec-classmates
       - pec-garden
       - pec-honours
+    mark: PEC
   - id: ti
     title: Texas Instruments, India
     when: 2001–2004
@@ -44,26 +45,29 @@ sections:
       chance to edit TI's employee magazine!"
     artifacts: []
     image: ti-door
+    mark: TI
   - id: adobe
     title: Adobe Systems, India
     when: 2004–2007
-    meta: Computer Scientist → Senior Computer Scientist.
-
-      AIX, PHP, Server side stuff and Enterprise document security at Adobe.
+    meta: Computer Scientist → Senior Computer Scientist. AIX, PHP and enterprise document
+      security.
     artifacts: []
     story: "Promotion came early, but the real lesson was that ownership is doing the
       unglamorous part well — the migration that caused zero delay. Honed the skills on
       building teams and guiding them. Also felt curious: what do product managers do?
       Why do they get to decide what should be done on the product?"
+    mark: ADB
 
   - id: iim-calcutta
     title: IIM Calcutta
     when: 2005–2006
     meta: One-year Executive MBA, alongside full-time engineering.
     story: >-
-      I wrote code by day and learned the language of management by night. It was the
-      first time I realised I didn't have to choose one way of thinking.
+      The quest to answer that question led me to the executive MBA, where I wrote code
+      by day and learned the language of management by night and at weekends. From how
+      to build something right to defining what to build, and why, in the first place!
     thread: { facet: seeker, section: reader }
+    mark: IIMC
 
   - id: isb
     title: Indian School of Business, Hyderabad
@@ -72,6 +76,7 @@ sections:
     story: >-
       ISB taught me that ambition is lighter when it's shared. The awards mattered less
       than the people I was trying hard alongside.
+    mark: ISB
 
   - id: mckinsey
     title: McKinsey & Company, UK
@@ -81,23 +86,31 @@ sections:
       Structure is a kindness. Clear thinking saves everyone else time — and in
       healthcare, it can change how half a million people are cared for.
     thread: { facet: catalyst, section: systems-changer }
-
-  - id: google
-    title: Google, UK & India
-    when: 2015–2023
-    meta: Group Product Manager. Google Go, Read Along, Google Classroom, Google Publisher Tags.
-    story: >-
-      At Google's scale, a small decision touches millions of lives. Scale is a
+    mark: McK
+  - id: google-uk
+    title: Google, UK
+    when: 2015–2019
+    meta: Product Manager → Senior Product Manager. Google Publisher Tags, Google Go.
+    story: At Google's scale, a small decision touches millions of lives. Scale is a
       responsibility, not a trophy. Read Along made that personal.
+    artifacts: []
     thread: { facet: builder, section: product-builder }
+    mark: G·UK
+  - id: google-in
+    title: Google, India
+    when: 2019–2023
+    meta: Group Product Manager. Google Read Along, Google Classroom.
+    artifacts: []
+    mark: G·IN
 
   - id: samagra
     title: Samagra Governance, India
     when: 2023–2024
     meta: SVP & Head of Product. Bharat Sah'AI'yak; grew the team from 10 to 40+.
     story: >-
-      Government moves at the speed of trust. I learned to build trust first and software
-      second — and to measure progress in years, not sprints.
+      Government moves at the speed of trust. I learned to build trust first and
+      software second — and to measure progress in years, not sprints.
+    mark: SAM
 
   - id: independent
     title: Independent Advisory
@@ -106,14 +119,16 @@ sections:
     story: >-
       Working for myself showed me what I actually value when nobody sets the agenda:
       problems that matter, people I trust, and time to think.
+    mark: IND
 
   - id: krutrim
     title: Krutrim, India
     when: 2025–2026
     meta: VP of Products. Krutrim Cloud and Kruti, India's first multimodal agentic assistant.
     story: >-
-      Building infrastructure for a nation's AI taught me that conviction and candour must
-      travel together. Big bets need honest reviews.
+      Building infrastructure for a nation's AI taught me that conviction and candour
+      must travel together. Big bets need honest reviews.
+    mark: KRU
 
   - id: imagine
     title: Imagine Worldwide
@@ -124,5 +139,6 @@ sections:
       Africa, at a scale and difficulty I couldn't have taken on twenty years ago.
       Everything before was preparation.
     thread: { facet: catalyst, section: public-good-technologist }
+    mark: IW
 
 pinned: []
