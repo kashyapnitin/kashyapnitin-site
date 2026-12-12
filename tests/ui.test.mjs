@@ -280,40 +280,50 @@ test('no page squeezes its text on wide or full-HD screens', { skip: skip() }, a
   assert.deepEqual(problems, []);
 });
 
-// Phone hero: headline and subline first; the question and paragraph arrive with the scroll, then lock in place.
-test('phone: hero words arrive as you scroll, then lock into place', { skip: skip() }, async () => {
+// Phone hero: headline and subline first; the first screen holds still while the question and paragraph come in,
+// and only then does the page scroll.
+test('phone: hero words arrive while the first screen holds still, then the page scrolls', { skip: skip() }, async () => {
   for (const url of ['/', '/self/']) {
     const page = await open(url, PHONE);
     await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
     const state = () => page.evaluate(() => {
       const hero = document.querySelector('.hero'), shown = hero.querySelector(`[data-hero="${hero.dataset.shown}"]`);
-      const intro = shown.querySelector('.intro').getBoundingClientRect(), sub = shown.querySelector('.sub').getBoundingClientRect();
-      const texts = hero.querySelector('.hero-texts');
-      const clip = getComputedStyle(texts).clipPath.match(/inset\(\S+ \S+ ([\d.]+)px/);
-      const clipEdge = texts.getBoundingClientRect().bottom - (clip ? parseFloat(clip[1]) : 0);
-      return { introVisible: Math.max(0, Math.min(intro.bottom, clipEdge) - intro.top), introH: intro.height,
-        sub: sub.bottom <= hero.getBoundingClientRect().bottom, who: parseFloat(getComputedStyle(shown.querySelector('.who')).opacity),
-        transform: getComputedStyle(texts).transform };
+      const edge = hero.querySelector('.hero-texts').getBoundingClientRect().bottom;
+      const intro = shown.querySelector('.intro').getBoundingClientRect();
+      return { introVisible: Math.max(0, Math.min(intro.bottom, edge) - intro.top), introH: intro.height,
+        subIn: shown.querySelector('.sub').getBoundingClientRect().bottom <= edge + 0.5,
+        who: parseFloat(getComputedStyle(shown.querySelector('.who')).opacity),
+        beliefs: Math.round(document.querySelector('.beliefs h2').getBoundingClientRect().top),
+        revealing: hero.classList.contains('revealing') };
     });
     const s0 = await state();
-    assert.ok(s0.sub, `${url}: the subline should show on first open`);
+    assert.ok(s0.subIn, `${url}: the subline should show on first open`);
     assert.equal(s0.introVisible, 0, `${url}: the paragraph should be hidden on first open (${s0.introVisible}px showing)`);
     assert.equal(s0.who, 0, `${url}: the question should be hidden on first open`);
-    await page.evaluate(() => scrollTo(0, 120)); await sleep(250);
+    await page.evaluate(() => scrollTo(0, 110)); await sleep(900);
     const s1 = await state();
-    assert.ok(s1.introVisible > 0 && s1.introVisible < s1.introH, `${url}: part-way down, the paragraph should be partly out`);
-    await page.evaluate(() => scrollTo(0, 700)); await sleep(250);
+    assert.ok(s1.introVisible > 0 && s1.introVisible < s1.introH, `${url}: part-way, the paragraph should be partly out`);
+    assert.ok(Math.abs(s1.beliefs - s0.beliefs) <= 1, `${url}: "My beliefs" moved ${s1.beliefs - s0.beliefs}px while the words were coming in — it should hold still`);
+    // smooth: a sudden scroll is followed, not jumped to
+    await page.evaluate(() => scrollTo(0, 230));
+    await sleep(30);
+    const mid = await state();
+    await sleep(900);
     const s2 = await state();
-    assert.equal(s2.transform, 'none', `${url}: once out, the words should lock into the normal layout`);
-    assert.equal(s2.who, 1);
+    assert.ok(mid.introVisible < s2.introVisible || !s2.revealing, `${url}: the words should ease toward the scroll, not jump`);
+    await page.evaluate(() => scrollTo(0, 1200)); await sleep(1200);
+    const s3 = await state();
+    assert.equal(s3.revealing, false, `${url}: once out, the words should lock into the normal layout`);
+    assert.equal(s3.who, 1);
+    assert.ok(s3.beliefs < s0.beliefs - 200, `${url}: after the reveal, the page should scroll on`);
     await page.close();
   }
 });
 
 test('phone + reduced motion: the hero shows everything at once', { skip: skip() }, async () => {
   const page = await open('/', PHONE, { reducedMotion: true });
-  const t = await page.$eval('.hero-texts', (el) => getComputedStyle(el).transform);
-  assert.equal(t, 'none');
+  assert.equal(await page.$eval('.hero', (el) => el.classList.contains('revealing')), false);
+  assert.equal(await page.$eval('.first', (el) => el.classList.contains('pinning')), false);
   assert.equal(await page.$eval('[data-hero="craft"] .who', (el) => getComputedStyle(el).opacity), '1');
   await page.close();
 });

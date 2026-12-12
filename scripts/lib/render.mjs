@@ -175,7 +175,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const latestWork = works.find((w) => w.status !== 'archived') || works[0];
     const latestNote = notes[0];
     const e = now.entries[0];
-    return `<div class="first">
+    return `<div class="first"><div class="pin">
 <section class="hero band" data-lens="${lens}" data-shown="${lens}">
   <div class="hero-texts">${['craft', 'self'].map((l) => heroText(l, lens)).join('')}</div>
   <div class="hero-art">${heroArt()}</div>
@@ -185,7 +185,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const list = Array.isArray(site.beliefs) ? (l === 'craft' ? site.beliefs : []) : site.beliefs?.[l] || [];
     return list.length ? `<ol data-beliefs="${l}"${l === lens ? '' : ' aria-hidden="true"'}>${list.map((b) => `<li>${fmt(b)}</li>`).join('')}</ol>` : '';
   }).join('')}</div></section>
-</div>
+</div><div class="runway" aria-hidden="true"></div></div>
 <section class="grid-wrap band" id="facets" data-lens="${lens}">
   <h2 class="grid-title">${['craft', 'self'].map((l) => `<span data-show-when="${l}"${l === lens ? '' : ' hidden'}>${esc(lensName(l))}</span>`).join('')}</h2>
   ${['craft', 'self'].map((l) => `<div class="lens-panel" data-lens-panel="${l}"${l === lens ? '' : ' hidden'}>

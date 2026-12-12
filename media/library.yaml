@@ -35,7 +35,8 @@
   width: 1669
   height: 1089
 - id: pec-hostel
-  alt: Nitin and a friend laughing in their hostel room at Punjab Engineering College
+  alt: Nitin and a friend laughing in their hostel room at Punjab Engineering
+    College
   credit: Nitin Kashyap
   original: pec-hostel.jpg
   focus: 58,35
@@ -93,3 +94,48 @@
     - 2400
   width: 1622
   height: 1067
+- id: pec-bikes
+  alt: Nitin with classmates on their motorcycles and scooter outside a PEC hostel
+  credit: Nitin Kashyap
+  original: pec-bikes.jpg
+  focus: 50,30
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 950
+  height: 600
+- id: pec-steps
+  alt: Nitin with classmates on the steps of a Punjab Engineering College building
+  credit: Nitin Kashyap
+  original: pec-steps.jpg
+  focus: 50,35
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 950
+  height: 600
+- id: pec-hills
+  alt: Nitin with college friends on a hillside trip, mountains behind them
+  credit: Nitin Kashyap
+  original: pec-hills.jpg
+  focus: 55,40
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 932
+  height: 685
+- id: pec-honours
+  alt: Nitin and his partner in front of the PEC Computer Science honours roll,
+    where his name heads the list for 2000–2001
+  credit: Nitin Kashyap
+  original: pec-honours.jpg
+  focus: 50,29
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1932
+  height: 2576

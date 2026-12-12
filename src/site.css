@@ -75,6 +75,7 @@ html.on-landing.over-hero .lens a[aria-current=page]{background:#ecebe5;color:#0
 .hero[data-lens=self]{--hi:#f3ebdd;--lo:#ab9c87;--soup:#f0d3a2;--core:#ffe1a6;--halo:#ffc56e;--trail:#f0d3a2;--meteor:#fff3dc}
 .hero[data-lens=self]::before{opacity:1}
 .hero-texts{display:grid}
+.pin{display:contents}.runway{display:none}
 .hero-text{grid-area:1/1;align-self:center;transition:opacity var(--t-slow) var(--ease-calm),transform var(--t-slow) var(--ease-calm)}
 .hero[data-shown=craft] [data-hero=self],.hero[data-shown=self] [data-hero=craft]{opacity:0;transform:translateY(var(--rise));pointer-events:none}
 .sub{font:italic 300 clamp(20px,2.2vw,27px)/1.3 var(--serif);color:var(--muted);margin:14px 0 0}
@@ -335,7 +336,13 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
   .hero{grid-template-columns:minmax(0,1fr);min-height:0}
   :root{--peek-m:clamp(120px,19svh,170px)}
   .hero{position:relative;min-height:calc(100svh - var(--top) - var(--peek-m));align-content:end;padding-top:84px;padding-bottom:28px;overflow:hidden}
-  .hero.revealing .hero-texts{will-change:transform,clip-path}
+  /* the first screen is held still while the words come in (site.js sets --run, --lift, --who, --drift) */
+  .first.pinning .pin{display:block;position:sticky;top:var(--top)}
+  .first.pinning .runway{display:block;height:var(--run,0px)}
+  .hero.revealing .hero-texts{clip-path:inset(-100vh -40px 0 -40px)}
+  .hero.revealing .hero-text>*{transform:translate3d(0,var(--lift,0px),0);will-change:transform}
+  .hero.revealing .who{opacity:var(--who,1)}
+  .first.pinning .hero-art{transform:translate3d(0,var(--drift,0px),0);will-change:transform}
   .beliefs{gap:14px;padding-top:24px}
   .hero .intro{font-size:15px;line-height:1.55;margin-top:18px}
   .next{top:clamp(14px,2.4vh,22px);bottom:auto}

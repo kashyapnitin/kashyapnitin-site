@@ -449,50 +449,56 @@
     restart();
   });
 
-  // ---- phone hero: the words arrive as you scroll ----
-  // On a phone the hero opens with just the headline and subline. As the reader scrolls, the question fades in
-  // and the paragraph rises out from behind the white band below, a little faster than the page, while the
-  // field behind drifts slower (parallax). Once the paragraph is fully out, everything locks into the normal
-  // layout. Scroll-linked, so it needs no timing token; skipped for reduced motion. tests/ui.test.mjs guards it.
+  // ---- phone hero: the words arrive before the page moves ----
+  // On a phone the first screen (hero + beliefs) is pinned while the reader's first scroll brings the words in:
+  // the headline and subline are there from the start, the question fades in and the paragraph rises from the
+  // hero's lower edge while the field behind drifts slower (parallax). Only when the paragraph is fully out does
+  // the page itself begin to scroll. The movement eases toward the scroll position each frame (no jumps) and uses
+  // transforms only. Skipped for reduced motion and on wider screens. tests/ui.test.mjs guards it.
   const phone = matchMedia('(max-width: 820px)');
   const smoother = (x) => x * x * x * (x * (x * 6 - 15) + 10);
-  let revealRaf = 0;
-  const heroReveal = () => {
-    revealRaf = 0;
-    const hero = $$('.hero').find((h) => h.offsetParent !== null);
-    if (!hero) return;
-    const texts = $('.hero-texts', hero), art = $('.hero-art', hero);
-    const shown = $(`[data-hero="${hero.dataset.shown}"]`, hero);
-    const clear = () => {
-      hero.classList.remove('revealing');
-      [texts, art].forEach((el) => el && el.style.removeProperty('transform'));
-      texts && texts.style.removeProperty('clip-path');
-      $$('.who, .intro', hero).forEach((el) => el.style.removeProperty('opacity'));
-    };
-    if (!phone.matches || reduceMotion || !texts || !shown) { clear(); return; }
-    const sub = $('.sub', shown), intro = $('.intro', shown);
-    if (!sub || !intro) { clear(); return; }
-    const drop = intro.offsetTop + intro.offsetHeight - (sub.offsetTop + sub.offsetHeight);   // how far the words sit lowered
-    const range = drop * 1.15;                                                                // scroll it takes to bring them out
-    const y = Math.max(0, scrollY);
-    const p = Math.min(1, y / range);
-    if (art) art.style.transform = y < hero.offsetHeight ? `translate3d(0,${(y * 0.32).toFixed(1)}px,0)` : '';
-    if (p >= 1) { clear(); if (art && y < hero.offsetHeight) art.style.transform = `translate3d(0,${(y * 0.32).toFixed(1)}px,0)`; return; }
-    const e = smoother(p);
-    const lower = drop * (1 - e);
-    hero.classList.add('revealing');
-    texts.style.transform = `translate3d(0,${lower.toFixed(1)}px,0)`;
-    // clip where the words end, so the paragraph seems to come out from behind the edge above the band below
-    texts.style.clipPath = `inset(-100vh -40px ${lower.toFixed(1)}px -40px)`;
-    const who = Math.min(1, Math.max(0, (e - 0.35) / 0.65));
-    $$('.who', hero).forEach((el) => { el.style.opacity = who.toFixed(3); });
+  let revealCur = null, revealRaf = 0, revealT = 0;
+  const visibleHero = () => $$('.hero').find((h) => h.offsetParent !== null);
+  const revealOff = (hero, first) => {
+    if (first) { first.classList.remove('pinning'); first.style.removeProperty('--run'); }
+    if (hero) { hero.classList.remove('revealing'); ['--lift', '--who', '--drift'].forEach((v) => hero.style.removeProperty(v)); }
+    revealCur = null;
   };
-  const queueReveal = () => { if (!revealRaf) revealRaf = requestAnimationFrame(heroReveal); };
+  const revealFrame = (t) => {
+    revealRaf = 0;
+    const hero = visibleHero(), first = hero && hero.closest('.first');
+    if (!hero || !first) return;
+    const shown = $(`[data-hero="${hero.dataset.shown}"]`, hero);
+    const sub = shown && $('.sub', shown), intro = shown && $('.intro', shown);
+    if (!phone.matches || reduceMotion || !sub || !intro) { revealOff(hero, first); return; }
+    const drop = intro.offsetTop + intro.offsetHeight - (sub.offsetTop + sub.offsetHeight);
+    const run = Math.round(drop * 1.1);                       // scroll spent bringing the words in, page held still
+    first.style.setProperty('--run', `${run}px`);
+    first.classList.add('pinning');
+    const y = Math.max(0, scrollY);
+    const target = Math.min(1, y / run);
+    const dt = revealT ? Math.min(64, t - revealT) : 16.7; revealT = t;
+    if (revealCur === null) revealCur = target;
+    revealCur += (target - revealCur) * (1 - Math.pow(1 - 0.18, dt / 16.7));
+    if (Math.abs(target - revealCur) < 0.002) revealCur = target;
+    const e = smoother(revealCur);
+    hero.style.setProperty('--drift', `${(-Math.min(y, run) * 0.22).toFixed(1)}px`);
+    if (revealCur >= 1) {
+      hero.classList.remove('revealing');
+      hero.style.removeProperty('--lift'); hero.style.removeProperty('--who');
+    } else {
+      hero.classList.add('revealing');
+      hero.style.setProperty('--lift', `${(drop * (1 - e)).toFixed(2)}px`);
+      hero.style.setProperty('--who', Math.min(1, Math.max(0, (e - 0.35) / 0.65)).toFixed(3));
+    }
+    if (revealCur !== target) revealRaf = requestAnimationFrame(revealFrame); else revealT = 0;
+  };
+  const queueReveal = () => { if (!revealRaf) revealRaf = requestAnimationFrame(revealFrame); };
   addEventListener('scroll', queueReveal, { passive: true });
   addEventListener('resize', queueReveal);
   phone.addEventListener?.('change', queueReveal);
   root.addEventListener('lenschange', queueReveal);
-  heroReveal();
+  revealFrame(performance.now());
 
   // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);

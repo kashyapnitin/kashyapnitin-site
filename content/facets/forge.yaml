@@ -13,7 +13,8 @@ sections:
   - id: pec
     title: Punjab Engineering College, Chandigarh
     when: 1997–2001
-    meta: BE Computer Science. Gold medal; silver medal for my thesis on fuzzy image edge detection.
+    meta: "BE Computer Science: Gold medal; Silver medal for my thesis on fuzzy image edge
+      detection."
     story: >-
       From the last candidate to get a seat in Computer Science to topping the class -
       the journey was of discovering, learning, creating and enjoying. The wonders of
@@ -25,15 +26,18 @@ sections:
     thread: { facet: maker, section: photographer }
     image:
       - pec-hostel
+      - pec-bikes
+      - pec-steps
+      - pec-hills
       - pec-degree
       - pec-medal
       - pec-classmates
       - pec-garden
+      - pec-honours
   - id: ti
-    title: Texas Instruments & Adobe, India
+    title: Texas Instruments, India
     when: 2001–2004
-    meta: Engineer → Senior Design Engineer → Computer Scientist. Multi-core simulation at
-      TI.
+    meta: Engineer → Senior Design Engineer. Multi-core simulation at TI.
     story: "Promotion came early, but the real lesson was quieter: ownership is doing the
       unglamorous part well — the migration nobody notices because it caused zero
       delay."
@@ -42,8 +46,12 @@ sections:
   - id: adobe
     title: Adobe Systems, India
     when: 2004-2007
-    meta: Enterprise document security at Adobe.
+    meta: Computer Scientist --> r Computer Scientist.
+
+      AIX, PHP, Server side stuff and Enterprise document security at Adobe.
     artifacts: []
+    story: Promotion came early, but the real lesson was that ownership is doing the
+      unglamorous part well — the migration nobody notices because it caused zero delay.
 
   - id: iim-calcutta
     title: IIM Calcutta
