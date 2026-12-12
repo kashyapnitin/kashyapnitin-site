@@ -279,3 +279,41 @@ test('no page squeezes its text on wide or full-HD screens', { skip: skip() }, a
   }
   assert.deepEqual(problems, []);
 });
+
+// Phone hero: headline and subline first; the question and paragraph arrive with the scroll, then lock in place.
+test('phone: hero words arrive as you scroll, then lock into place', { skip: skip() }, async () => {
+  for (const url of ['/', '/self/']) {
+    const page = await open(url, PHONE);
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+    const state = () => page.evaluate(() => {
+      const hero = document.querySelector('.hero'), shown = hero.querySelector(`[data-hero="${hero.dataset.shown}"]`);
+      const intro = shown.querySelector('.intro').getBoundingClientRect(), sub = shown.querySelector('.sub').getBoundingClientRect();
+      const texts = hero.querySelector('.hero-texts');
+      const clip = getComputedStyle(texts).clipPath.match(/inset\(\S+ \S+ ([\d.]+)px/);
+      const clipEdge = texts.getBoundingClientRect().bottom - (clip ? parseFloat(clip[1]) : 0);
+      return { introVisible: Math.max(0, Math.min(intro.bottom, clipEdge) - intro.top), introH: intro.height,
+        sub: sub.bottom <= hero.getBoundingClientRect().bottom, who: parseFloat(getComputedStyle(shown.querySelector('.who')).opacity),
+        transform: getComputedStyle(texts).transform };
+    });
+    const s0 = await state();
+    assert.ok(s0.sub, `${url}: the subline should show on first open`);
+    assert.equal(s0.introVisible, 0, `${url}: the paragraph should be hidden on first open (${s0.introVisible}px showing)`);
+    assert.equal(s0.who, 0, `${url}: the question should be hidden on first open`);
+    await page.evaluate(() => scrollTo(0, 120)); await sleep(250);
+    const s1 = await state();
+    assert.ok(s1.introVisible > 0 && s1.introVisible < s1.introH, `${url}: part-way down, the paragraph should be partly out`);
+    await page.evaluate(() => scrollTo(0, 700)); await sleep(250);
+    const s2 = await state();
+    assert.equal(s2.transform, 'none', `${url}: once out, the words should lock into the normal layout`);
+    assert.equal(s2.who, 1);
+    await page.close();
+  }
+});
+
+test('phone + reduced motion: the hero shows everything at once', { skip: skip() }, async () => {
+  const page = await open('/', PHONE, { reducedMotion: true });
+  const t = await page.$eval('.hero-texts', (el) => getComputedStyle(el).transform);
+  assert.equal(t, 'none');
+  assert.equal(await page.$eval('[data-hero="craft"] .who', (el) => getComputedStyle(el).opacity), '1');
+  await page.close();
+});

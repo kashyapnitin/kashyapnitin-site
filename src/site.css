@@ -322,7 +322,8 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 @media (max-width:820px){
   .hero{grid-template-columns:minmax(0,1fr);min-height:0}
   :root{--peek-m:clamp(120px,19svh,170px)}
-  .hero{position:relative;min-height:calc(100svh - var(--top) - var(--peek-m));align-content:end;padding-top:84px;padding-bottom:28px}
+  .hero{position:relative;min-height:calc(100svh - var(--top) - var(--peek-m));align-content:end;padding-top:84px;padding-bottom:28px;overflow:hidden}
+  .hero.revealing .hero-texts{will-change:transform,clip-path}
   .beliefs{gap:14px;padding-top:24px}
   .hero .intro{font-size:15px;line-height:1.55;margin-top:18px}
   .next{top:clamp(14px,2.4vh,22px);bottom:auto}

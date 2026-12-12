@@ -423,6 +423,51 @@
   addEventListener('resize', updateTone);
   updateTone();
 
+  // ---- phone hero: the words arrive as you scroll ----
+  // On a phone the hero opens with just the headline and subline. As the reader scrolls, the question fades in
+  // and the paragraph rises out from behind the white band below, a little faster than the page, while the
+  // field behind drifts slower (parallax). Once the paragraph is fully out, everything locks into the normal
+  // layout. Scroll-linked, so it needs no timing token; skipped for reduced motion. tests/ui.test.mjs guards it.
+  const phone = matchMedia('(max-width: 820px)');
+  const smoother = (x) => x * x * x * (x * (x * 6 - 15) + 10);
+  let revealRaf = 0;
+  const heroReveal = () => {
+    revealRaf = 0;
+    const hero = $$('.hero').find((h) => h.offsetParent !== null);
+    if (!hero) return;
+    const texts = $('.hero-texts', hero), art = $('.hero-art', hero);
+    const shown = $(`[data-hero="${hero.dataset.shown}"]`, hero);
+    const clear = () => {
+      hero.classList.remove('revealing');
+      [texts, art].forEach((el) => el && el.style.removeProperty('transform'));
+      texts && texts.style.removeProperty('clip-path');
+      $$('.who, .intro', hero).forEach((el) => el.style.removeProperty('opacity'));
+    };
+    if (!phone.matches || reduceMotion || !texts || !shown) { clear(); return; }
+    const sub = $('.sub', shown), intro = $('.intro', shown);
+    if (!sub || !intro) { clear(); return; }
+    const drop = intro.offsetTop + intro.offsetHeight - (sub.offsetTop + sub.offsetHeight);   // how far the words sit lowered
+    const range = drop * 1.15;                                                                // scroll it takes to bring them out
+    const y = Math.max(0, scrollY);
+    const p = Math.min(1, y / range);
+    if (art) art.style.transform = y < hero.offsetHeight ? `translate3d(0,${(y * 0.32).toFixed(1)}px,0)` : '';
+    if (p >= 1) { clear(); if (art && y < hero.offsetHeight) art.style.transform = `translate3d(0,${(y * 0.32).toFixed(1)}px,0)`; return; }
+    const e = smoother(p);
+    const lower = drop * (1 - e);
+    hero.classList.add('revealing');
+    texts.style.transform = `translate3d(0,${lower.toFixed(1)}px,0)`;
+    // clip where the words end, so the paragraph seems to come out from behind the edge above the band below
+    texts.style.clipPath = `inset(-100vh -40px ${lower.toFixed(1)}px -40px)`;
+    const who = Math.min(1, Math.max(0, (e - 0.35) / 0.65));
+    $$('.who', hero).forEach((el) => { el.style.opacity = who.toFixed(3); });
+  };
+  const queueReveal = () => { if (!revealRaf) revealRaf = requestAnimationFrame(heroReveal); };
+  addEventListener('scroll', queueReveal, { passive: true });
+  addEventListener('resize', queueReveal);
+  phone.addEventListener?.('change', queueReveal);
+  root.addEventListener('lenschange', queueReveal);
+  heroReveal();
+
   // ---- lenses: switch the grid in place; from the top bar, glide down to it ----
   const gridWrap = () => $$('.grid-wrap').find((g) => g.offsetParent !== null);
   let currentLens = null;
@@ -436,12 +481,13 @@
     if (from === lens) return;
     const inEl = box.querySelector(`[data-${key}="${lens}"]`);
     const stacked = inEl && getComputedStyle(inEl).display === 'none';
-    if (!stacked || instant || reduceMotion || !outEl) { box.dataset.shown = lens; return; }
+    if (!stacked || instant || reduceMotion || !outEl) { box.dataset.shown = lens; root.dispatchEvent(new Event('lenschange')); return; }
     const finish = () => {
       outEl.removeEventListener('animationend', finish);
       outEl.classList.remove('calm-out');
       box._swapping = null;
       box.dataset.shown = lens;
+      root.dispatchEvent(new Event('lenschange'));
       calmEnter(inEl);
     };
     box._swapping = () => { outEl.removeEventListener('animationend', finish); outEl.classList.remove('calm-out'); };
