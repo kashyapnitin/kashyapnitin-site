@@ -82,6 +82,11 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   };
   const visual = (f, v, seed) => pictures(v, 'photo') || placeholder(f, seed);
 
+  // A place's name in the timeline index: drop a trailing ", India" unless another entry shares the name (Google, UK / India)
+  const indexName = (f, s) => {
+    const base = s.title.replace(/,\s*India$/, '');
+    return f.sections.some((o) => o !== s && o.title.split(',')[0].trim() === base.split(',')[0].trim()) ? s.title : base;
+  };
   // A timeline entry's mark: its own short form (mark:), or the initials of its name
   const markOf = (s) => s.mark || String(s.title).split(',')[0].split(/\s+/).filter((w) => /^[A-Z]/.test(w) && !/^(And|Of|The|Company|Systems)$/.test(w)).map((w) => w[0]).join('').slice(0, 4);
 
@@ -254,7 +259,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <h1>${esc(f.title)}</h1>
   <p class="sub">${esc(f.subtitle)}</p>
   ${f.opener ? `<p class="opener">${fmt(f.opener)}</p>` : ''}
-  ${timeline ? `<nav class="tl-index" aria-label="All the places" style="--rows:${Math.ceil(f.sections.length / 2)}"><ol>${f.sections.map((s, n) => `<li><a href="${href('facet', f.id, s.id)}"><span class="ti-n">${pad(n + 1)}</span><span class="ti-t">${esc(s.title.replace(/,\s*India$/, ''))}</span>${s.when ? `<span class="ti-y">${esc(s.when)}</span>` : ''}</a></li>`).join('')}</ol></nav>` : ''}
+  ${timeline ? `<nav class="tl-index" aria-label="All the places" style="--rows:${Math.ceil(f.sections.length / 2)}"><ol>${f.sections.map((s, n) => `<li><a href="${href('facet', f.id, s.id)}"><span class="ti-n">${pad(n + 1)}</span><span class="ti-t"${s.short ? ` title="${esc(s.title)}"` : ''}>${esc(s.short || indexName(f, s))}</span>${s.when ? `<span class="ti-y">${esc(s.when)}</span>` : ''}</a></li>`).join('')}</ol></nav>` : ''}
   <p class="scroll-hint">Scroll ↓</p>
 </section>
 <div class="secs${timeline ? ' timeline' : ''}" style="--t:${esc(f.tint)}">${secs}</div>

@@ -420,3 +420,14 @@ test('the Forge index lists every place and glides to it', { skip: skip() }, asy
   assert.ok(mid > end + 50, 'the jump should glide, not snap');
   await page.close();
 });
+
+test('phone: every Forge index entry stays on one line', { skip: skip() }, async () => {
+  for (const width of [390, 360]) {
+    const page = await open('/facets/forge/', { ...PHONE, width });
+    const tall = await page.$$eval('.tl-index .ti-t', (els) => els.filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5).map((e) => e.textContent));
+    const cut = await page.$$eval('.tl-index .ti-t', (els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+    assert.deepEqual(tall, [], `${width}px: entries wrap onto two lines`);
+    if (width === 390) assert.deepEqual(cut, [], `${width}px: entries are cut short with …`);
+    await page.close();
+  }
+});

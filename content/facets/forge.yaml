@@ -35,6 +35,7 @@ sections:
       - pec-garden
       - pec-honours
     mark: PEC
+    short: PEC
   - id: ti
     title: Texas Instruments, India
     when: 2001–2004
@@ -77,6 +78,7 @@ sections:
       ISB taught me that ambition is lighter when it's shared. The awards mattered less
       than the people I was trying hard alongside.
     mark: ISB
+    short: ISB
 
   - id: mckinsey
     title: McKinsey & Company, UK
