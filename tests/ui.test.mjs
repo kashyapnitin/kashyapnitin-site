@@ -260,3 +260,22 @@ test('desktop: the catalyst atom sparks a faint reaction that blooms and fades, 
   assert.equal(left, 0, 'no reactions remain in the Self lens');
   await page.close();
 });
+
+// Every page, at the widths people really use: no paragraph may be squeezed into a narrow column.
+test('no page squeezes its text on wide or full-HD screens', { skip: skip() }, async () => {
+  const pages = ['/', '/self/', '/works/', '/notes/', '/now/', '/contact/',
+    ...fs.readdirSync(path.join(DIST, 'facets')).map((f) => `/facets/${f}/`)];
+  const problems = [];
+  for (const vp of [{ width: 2560, height: 1300 }, { width: 1920, height: 1080 }, DESKTOP]) {
+    for (const url of pages) {
+      const page = await open(url, vp);
+      const bad = await page.evaluate(() => [...document.querySelectorAll('main p, main h1, main h2, main li')]
+        .filter((el) => el.getClientRects().length && el.textContent.trim().length > 40)
+        .map((el) => ({ w: el.getBoundingClientRect().width, t: el.textContent.trim().slice(0, 40) }))
+        .filter((x) => x.w < 280));
+      bad.slice(0, 2).forEach((b) => problems.push(`${vp.width}px ${url}: "${b.t}…" is only ${Math.round(b.w)}px wide`));
+      await page.close();
+    }
+  }
+  assert.deepEqual(problems, []);
+});

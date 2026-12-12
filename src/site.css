@@ -179,7 +179,8 @@ a.tile:hover .tint,a.tile.lit .tint{opacity:.35}
 .triggers a:hover{border-color:var(--ink)}
 .thread{color:var(--muted)}.thread.soon i{font-size:13px}
 .meta{font-size:15px;color:var(--muted);margin:-8px 0 16px}
-.timeline{max-width:900px;margin:0 auto;padding:24px var(--gutter) 0;position:relative}
+/* fixed side padding: the page gutter grows on wide screens and would squeeze this 900px column to nothing */
+.timeline{max-width:900px;margin:0 auto;padding:24px clamp(16px,5vw,48px) 0;position:relative;box-sizing:border-box}
 .timeline .sec{display:block;min-height:auto;border:0;border-left:1px solid var(--line);padding:0 0 0 32px;position:relative;scroll-snap-align:none}
 .timeline .sec::before{content:"";position:absolute;left:-6px;top:58px;width:11px;height:11px;border-radius:50%;background:var(--t)}
 .timeline .sec-copy{padding:48px 0}
