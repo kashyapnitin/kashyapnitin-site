@@ -98,10 +98,16 @@ Works, then one tab per facet (settings on top, one row per section below).
   `sheets.properties.title` and `sheets.data.rowData.values.formattedValue`), save the result to `tmp/sheet-live.json`, then
   `npm run sheet:import -- tmp/sheet-live.json` (dry run). Show Nitin the list of changes and warnings, then run it again
   with `--write`, run `npm run check` and the UI tests, and publish only on his yes.
-- **Proofread every import (Nitin's standing rule).** Before anything from the sheet goes live, read every changed
-  field and fix clear typos, misspellings, doubled or split words, stray capitals and spacing — in the sheet itself
-  (so the next import keeps the fix) as well as in the YAML. Keep his voice: do not rewrite sentences. When a change
-  is a matter of style or meaning rather than a clear typo, ask him first. Tell him what was fixed.
+- **Pre-publish checks on every content change (Nitin's standing rule).** Before anything new or changed in the
+  content goes live — from the sheet, the YAML or anywhere else — read every changed field and run three checks:
+  1. **Typos:** misspellings, split or doubled words, stray capitals, spacing, dash and quote style. Fix them.
+  2. **Grammar:** broken or run-on sentences, agreement, punctuation. Fix clear errors with the smallest change.
+  3. **Tone:** the site's voice is first person, warm, plain and reflective; British spelling; em dashes (—) with
+     spaces; en dashes in year ranges (2001–2004); no emoticons, hashtags or exclamation-heavy copy; no corporate
+     jargon. Bring anything off-tone into line with the lightest touch.
+  Make every fix in the Google Sheet as well as the YAML, so the next import keeps it. Keep his voice: never
+  rewrite a sentence's meaning. When a fix is a judgement about style or meaning rather than clear-cut, ask him
+  first. Tell him what was fixed.
 - **Versioned:** every `--write` import also saves the sheet as CSV files in `sheet/` (one per tab). Commit them with the
   content change, so the git history of `sheet/` is the history of the sheet.
 - **Refresh the sheet from the YAML:** `npm run sheet:export` writes `tmp/sheet-tabs.json`; rebuild the workbook from it.

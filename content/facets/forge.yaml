@@ -39,8 +39,8 @@ sections:
     when: 2001–2004
     meta: Engineer → Senior Design Engineer. Multi-core simulation at TI.
     story: "First real job, first time in Bengaluru. New friends, new colleagues. Lots of
-      fun, lots of learning. Working on first ever multi-core chip simulators - was a
-      great lesson on how to build modular. Along came some technical papers and even a
+      fun, lots of learning. Working on the first-ever multi-core chip simulators was a
+      great lesson in how to build modular. Along came some technical papers and even a
       chance to edit TI's employee magazine!"
     artifacts: []
     image: ti-door
@@ -51,10 +51,10 @@ sections:
 
       AIX, PHP, Server side stuff and Enterprise document security at Adobe.
     artifacts: []
-    story: Promotion came early, but the real lesson was that ownership is doing the
+    story: "Promotion came early, but the real lesson was that ownership is doing the
       unglamorous part well — the migration that caused zero delay. Honed the skills on
-      building teams and guiding them. Also felt curious about what do Product managers
-      do? Why do they get to decide what should be done on the product :)
+      building teams and guiding them. Also felt curious: what do product managers do?
+      Why do they get to decide what should be done on the product?"
 
   - id: iim-calcutta
     title: IIM Calcutta
