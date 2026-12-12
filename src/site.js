@@ -454,11 +454,13 @@
   // lower edge, and the page holds still until they are in. Dragging (or wheeling) moves the words directly with
   // the gesture — scroll-driven. Letting go hands them to a damped spring that keeps the gesture's speed: a quick
   // flick, or a release past a third of the way, carries them up to settle and lock; a short slow drag eases them
-  // back down. Once locked, the page scrolls as normal. Any other scroll (a link, the arrow) brings them in at once.
+  // back down. Once locked, the page scrolls as normal. At the very top, a downward swipe that starts on the hero
+  // pushes the words back down the same way (and springs them home if it was only a nudge). Any other scroll (a
+  // link, the arrow) brings them in at once.
   // Transforms only; skipped for reduced motion and wider screens. tests/ui.test.mjs guards it.
   const phone = matchMedia('(max-width: 820px)');
   let held = false, locked = false, x = 0, v = 0, springRaf = 0, settleTimer = 0;
-  let touchY = null, lastY = 0, lastT = 0, wheelT = 0;
+  let touchY = null, lastY = 0, lastT = 0, wheelT = 0, fromLocked = false, onHero = false, topSince = 0;
   const visibleHero = () => $$('.hero').find((h) => h.offsetParent !== null);
   const dropOf = (hero) => {
     const shown = $(`[data-hero="${hero.dataset.shown}"]`, hero);
@@ -488,6 +490,7 @@
       v += (-k * (x - target) - c * v) * dt; x += v * dt;
       if (Math.abs(x - target) < 0.002 && Math.abs(v) < 0.02) {
         x = target; v = 0; springRaf = 0;
+        fromLocked = false;
         if (target === 1) lock(hero); else paint(hero);
         return;
       }
@@ -496,7 +499,9 @@
     };
     springRaf = requestAnimationFrame(step);
   };
-  const letGo = () => spring(x > 0.33 || v > 1.4 ? 1 : 0);
+  // let go: the gesture's speed decides first; otherwise a third of the way from where it started is enough
+  const letGo = () => spring(v > 1.4 ? 1 : v < -1.4 ? 0 : fromLocked ? (x > 0.67 ? 1 : 0) : (x > 0.33 ? 1 : 0));
+  const unlock = (hero) => { locked = false; held = true; fromLocked = true; x = 1; v = 0; paint(hero); };
   const moveBy = (px, dtMs) => {               // follow the gesture: px of travel, in the downward-scroll sense
     const hero = visibleHero(); if (!hero) return;
     const drop = dropOf(hero) || 1;
@@ -504,7 +509,7 @@
     const nx = Math.min(1, Math.max(0, x + px / (drop * 1.1)));
     v = dtMs > 0 ? 0.6 * v + 0.4 * ((nx - x) / (dtMs / 1000)) : v;
     x = nx;
-    if (x >= 1) { lock(hero); return; }
+    if (x >= 1 && !fromLocked) { lock(hero); return; }
     paint(hero);
   };
   const start = () => {
@@ -517,13 +522,21 @@
   };
   addEventListener('touchstart', (e) => {
     touchY = lastY = e.touches[0].clientY; lastT = performance.now();
+    const hero = visibleHero();
+    onHero = !!hero && hero.contains(e.target) && scrollY <= 2;
     if (held) stopSpring();
   }, { passive: true });
   addEventListener('touchmove', (e) => {
-    if (!held || touchY === null || scrollY > 4) return;
+    if (touchY === null || scrollY > 4) return;
     const y = e.touches[0].clientY, t = performance.now();
     const dy = lastY - y;                                   // finger up = words up
-    if (x <= 0 && dy <= 0) { lastY = y; lastT = t; return; } // pulling down at the top: leave it to the browser
+    const hero = visibleHero();
+    if (!held) {
+      // words locked in place: a downward swipe that began on the hero, at the very top, takes them back down
+      if (!(locked && onHero && dy < 0 && hero && phone.matches && !reduceMotion)) { lastY = y; lastT = t; return; }
+      unlock(hero);
+    }
+    if (x <= 0 && dy <= 0) { lastY = y; lastT = t; return; } // already tucked away: leave the pull to the browser
     e.preventDefault();
     moveBy(dy, t - lastT);
     lastY = y; lastT = t;
@@ -531,7 +544,14 @@
   addEventListener('touchend', () => { touchY = null; if (held && !springRaf) letGo(); }, { passive: true });
   addEventListener('touchcancel', () => { touchY = null; if (held && !springRaf) letGo(); }, { passive: true });
   addEventListener('wheel', (e) => {
-    if (!held || scrollY > 4 || (x <= 0 && e.deltaY <= 0)) return;
+    if (scrollY > 4) return;
+    if (!held) {
+      // locked: wheeling up at the top takes the words back down, but not the tail of a scroll that just arrived
+      const hero = visibleHero();
+      if (!(locked && e.deltaY < 0 && hero && phone.matches && !reduceMotion && topSince && performance.now() - topSince > 500)) return;
+      unlock(hero);
+    }
+    if (x <= 0 && e.deltaY <= 0) return;
     e.preventDefault();
     const t = performance.now();
     moveBy(e.deltaY * 0.6, wheelT ? Math.min(120, t - wheelT) : 16); wheelT = t;
@@ -542,7 +562,11 @@
     if (!held || !['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key) || e.target.closest?.('input,textarea')) return;
     e.preventDefault(); v = 2; spring(1);
   });
-  addEventListener('scroll', () => { if (held && scrollY > 4) { v = Math.max(v, 2); spring(1); } }, { passive: true });
+  addEventListener('scroll', () => {
+    topSince = scrollY <= 2 ? (topSince || performance.now()) : 0;
+    if (held && scrollY > 4) { fromLocked = false; v = Math.max(v, 2); spring(1); }
+  }, { passive: true });
+  topSince = scrollY <= 2 ? performance.now() : 0;
   addEventListener('resize', () => { const h = visibleHero(); if (h && held) paint(h); });
   phone.addEventListener?.('change', () => { if (!phone.matches) { const h = visibleHero(); held = false; locked = true; stopSpring(); if (h) paint(h); } });
   root.addEventListener('lenschange', () => { const h = visibleHero(); if (h && held) paint(h); });

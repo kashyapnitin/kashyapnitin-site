@@ -324,12 +324,39 @@ test('phone: hero words follow a slow drag, ease back if let go early, and lock 
     assert.equal(s2.who, 1);
     assert.equal(s2.y, 0);
     assert.equal(s2.beliefs, s0.beliefs, `${url}: "My beliefs" should not move during the reveal`);
+    // at the top, a small slow swipe down on the hero nudges the words and they spring home …
+    await drag(page, 380, 420, 500);
+    await sleep(1400);
+    const s3 = await heroState(page);
+    assert.equal(s3.revealing, false, `${url}: a nudge down should spring the words back into place`);
+    // … and a quick swipe down tucks them away again, with the page still at the top
+    await drag(page, 380, 520, 0, 2);
+    await sleep(1600);
+    const s4 = await heroState(page);
+    assert.equal(s4.introVisible, 0, `${url}: a swipe down on the hero should push the words back down`);
+    assert.equal(s4.y, 0);
+    assert.equal(s4.beliefs, s0.beliefs, `${url}: "My beliefs" should not move`);
+    // bring them back, then the page scrolls
+    await drag(page, 600, 480, 0, 2);
+    await sleep(1600);
+    assert.equal((await heroState(page)).revealing, false);
     await page.mouse.move(200, 400);
     await page.mouse.wheel({ deltaY: 400 });
     await sleep(700);
     assert.ok((await heroState(page)).y > 100, `${url}: once the words lock, the page should scroll`);
     await page.close();
   }
+});
+
+test('phone: a swipe down that starts below the hero never hides the words', { skip: skip() }, async () => {
+  const page = await open('/', PHONE);
+  await drag(page, 600, 480, 0, 2);
+  await sleep(1600);
+  const y = await page.$eval('.beliefs', (el) => Math.round(el.getBoundingClientRect().top + 40));
+  await drag(page, y, y + 140, 0, 2);
+  await sleep(1400);
+  assert.equal((await heroState(page)).revealing, false, 'the words should stay in place');
+  await page.close();
 });
 
 test('phone: the mouse wheel reveals the hero words too', { skip: skip() }, async () => {
