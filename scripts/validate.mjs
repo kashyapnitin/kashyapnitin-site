@@ -62,14 +62,16 @@ for (const f of c.facets) {
     if (!ID.test(sec.id || '')) err(F, `section ${i + 1}: bad id "${sec.id}"`);
     if (secIds.has(sec.id)) err(F, `duplicate section id "${sec.id}"`);
     secIds.add(sec.id);
-    if (!sec.title || !sec.story) err(F, `section "${sec.id}" needs title and story`);
+    // a timeline entry may stand on its title, years and meta line until its story is written
+    if (!sec.title || (!sec.story && f.layout !== 'timeline')) err(F, `section "${sec.id}" needs title and story`);
+    if (!sec.story && f.layout === 'timeline') warn(F, `"${sec.title}" has no story yet (shown with its years and meta only)`);
+    for (const im of [].concat(sec.image || [])) if (!mediaIds.has(im)) err(F, `"${sec.title}" image "${im}" not in media library`);
     if (VIRTUES.includes(String(sec.title).toLowerCase())) err(F, `section "${sec.title}" is a virtue — make it a micro-tag (Rule 3)`);
     if (f.layout !== 'timeline') {
       const n = words(sec.story) + words(sec.belief);
       if (n < 45 || n > 95) warn(F, `"${sec.title}" story + belief is ${n} words (aim for 60–90 once placeholders are filled)`);
       if ((sec.tags || []).length > 3) warn(F, `"${sec.title}" has ${sec.tags.length} tags (max 3)`);
       if ((sec.artifacts || []).length > 2) warn(F, `"${sec.title}" has more than 2 artifact triggers`);
-      if (sec.image && !mediaIds.has(sec.image)) err(F, `"${sec.title}" image "${sec.image}" not in media library`);
     }
     for (const a of sec.artifacts || []) {
       if (a.work && !workIds.has(a.work)) err(F, `"${sec.title}" links to missing work "${a.work}"`);

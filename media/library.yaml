@@ -34,3 +34,62 @@
     - 2400
   width: 1669
   height: 1089
+- id: pec-hostel
+  alt: Nitin and a friend laughing in their hostel room at Punjab Engineering College
+  credit: Nitin Kashyap
+  original: pec-hostel.jpg
+  focus: 58,35
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1105
+  height: 929
+- id: pec-degree
+  alt: Nitin in convocation robes receiving his degree at Punjab Engineering
+    College, 2002
+  credit: Nitin Kashyap
+  original: pec-degree.jpg
+  focus: 38,30
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 2037
+  height: 1401
+- id: pec-medal
+  alt: Nitin receiving his gold medal on stage at the Punjab Engineering College
+    convocation, 2002
+  credit: Nitin Kashyap
+  original: pec-medal.jpg
+  focus: 22,28
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1695
+  height: 1352
+- id: pec-classmates
+  alt: Nitin among classmates holding medals and certificates at the PEC
+    convocation, 2002
+  credit: Nitin Kashyap
+  original: pec-classmates.jpg
+  focus: 45,28
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 2119
+  height: 1440
+- id: pec-garden
+  alt: Nitin with others in the college garden after the convocation, medals
+    around their necks
+  credit: Nitin Kashyap
+  original: pec-garden.jpg
+  focus: 50,30
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1622
+  height: 1067

@@ -216,7 +216,7 @@ test('wide desktop: facet sections keep to the 1320px column', { skip: skip() },
   await page.close();
 });
 
-for (const [name, url, sel] of [['section photo', '/facets/builder/', '#engineer'], ['timeline photo', '/facets/forge/', '#ti-adobe']]) {
+for (const [name, url, sel] of [['section photo', '/facets/builder/', '#engineer'], ['timeline photo', '/facets/forge/', '#ti']]) {
   test(`desktop: a ${name} rests in black and white and calmly colours when in focus`, { skip: skip() }, async () => {
     const page = await open(url, DESKTOP);
     const img = `${sel} img`;
@@ -315,5 +315,24 @@ test('phone + reduced motion: the hero shows everything at once', { skip: skip()
   const t = await page.$eval('.hero-texts', (el) => getComputedStyle(el).transform);
   assert.equal(t, 'none');
   assert.equal(await page.$eval('[data-hero="craft"] .who', (el) => getComputedStyle(el).opacity), '1');
+  await page.close();
+});
+
+// A section with several photographs: a calm carousel that moves on by itself while in view, and by the dots.
+test('desktop: a photo carousel crossfades on its own while in view, and the dots pick a photo', { skip: skip() }, async () => {
+  const page = await open('/facets/forge/', DESKTOP);
+  const c = '#pec [data-carousel]';
+  const on = () => page.$$eval(`${c} .slide`, (ss) => ss.findIndex((s) => s.classList.contains('on')));
+  assert.equal(await on(), 0);
+  await page.$eval('#pec', (el) => { document.documentElement.style.scrollBehavior = 'auto'; el.scrollIntoView({ block: 'center' }); });
+  await page.mouse.move(5, 5);
+  await sleep(7600);
+  assert.equal(await on(), 1, 'after one dwell in view, the next photo should be showing');
+  await page.click(`${c} .cdots button:nth-child(4)`);
+  await sleep(300);
+  assert.equal(await on(), 3);
+  const op = await page.$eval(`${c} .slide:nth-child(4)`, (el) => parseFloat(getComputedStyle(el).opacity));
+  assert.ok(op > 0 && op < 1, `the photo should fade in, not snap (opacity ${op} at 300ms)`);
+  assert.equal(await page.$eval(`${c} .cdots button:nth-child(4)`, (b) => b.getAttribute('aria-current')), 'true');
   await page.close();
 });

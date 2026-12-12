@@ -5,7 +5,7 @@ Order,6,,,,,,,,,
 Status (published / writing),published,,,,,,,,,
 Title,The Forge,,,,,,,,,
 Subtitle,Where I was shaped.,,,,,,,,,
-Opener,"Ten places, twenty-five years. Not the logos — what each one left in me.",,,,,,,,,
+Opener,"Ten places, twenty-five years. Continuous learning.",,,,,,,,,
 Closing line,,,,,,,,,,
 Tint,#55585e,,,,,,,,,
 Image,,,,,,,,,,
@@ -13,8 +13,9 @@ Layout,timeline,,,,,,,,,
 Pinned works,,,,,,,,,,
 ,,,,,,,,,,
 State (written / planned),ID,Title,When,Meta,Story,Belief,Tags,Works shown,Thread (facet / section),Image
-written,pec,"Punjab Engineering College, Chandigarh",1997–2001,BE Computer Science. Gold medal; silver medal for my thesis on fuzzy image edge detection.,"My thesis was about finding edges in images that aren't sharp. It turned out to be a lesson about most things — people, problems, careers. Very few edges are clean.",,,,maker / photographer,
-written,ti-adobe,"Texas Instruments & Adobe, India",2001–2007,Engineer → Senior Design Engineer → Computer Scientist. Multi-core simulation at TI; enterprise document security at Adobe.,"Promotion came early, but the real lesson was quieter: ownership is doing the unglamorous part well — the migration nobody notices because it caused zero delay.",,,,,ti-door
+written,pec,"Punjab Engineering College, Chandigarh",1997–2001,BE Computer Science. Gold medal; silver medal for my thesis on fuzzy image edge detection.,"From the last candidate to get a seat in Computer Science to topping the class - the journey was of discovering, learning, creating and enjoying. The wonders of programming from ""Let us C"" to ""Donald Knuth"", from floppy disks and 256MB RAM systems to the onset of CDs and PC Mag, from the delight of digital image processing and the pride of winning first prizes at numerous technical competitions including at the prestigious IITs, and from the scares of Y2K to the highs of landing your first job - what a roller coaster ride it was!",,,,maker / photographer,"pec-hostel, pec-degree, pec-medal, pec-classmates, pec-garden"
+written,ti,"Texas Instruments & Adobe, India",2001–2004,Engineer → Senior Design Engineer → Computer Scientist. Multi-core simulation at TI.,"Promotion came early, but the real lesson was quieter: ownership is doing the unglamorous part well — the migration nobody notices because it caused zero delay.",,,,,ti-door
+,adobe,"Adobe Systems, India",2004-2007,Enterprise document security at Adobe.,,,,,,
 written,iim-calcutta,IIM Calcutta,2005–2006,"One-year Executive MBA, alongside full-time engineering.",I wrote code by day and learned the language of management by night. It was the first time I realised I didn't have to choose one way of thinking.,,,,seeker / reader,
 written,isb,"Indian School of Business, Hyderabad",2007–2008,"MBA, Strategy & Leadership. Dean's List; Torchbearer award.",ISB taught me that ambition is lighter when it's shared. The awards mattered less than the people I was trying hard alongside.,,,,,
 written,mckinsey,"McKinsey & Company, UK",2008–2014,"Senior Engagement Manager, Business Technology Office. 25+ CXO engagements across healthcare, banking and retail.","Structure is a kindness. Clear thinking saves everyone else time — and in healthcare, it can change how half a million people are cared for.",,,,catalyst / systems-changer,

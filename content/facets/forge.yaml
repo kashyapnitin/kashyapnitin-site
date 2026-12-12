@@ -7,7 +7,7 @@ subtitle: Where I was shaped.
 tint: "#55585e"            # graphite
 image: null
 layout: timeline           # shorter sections on a vertical timeline
-opener: Ten places, twenty-five years. Not the logos — what each one left in me.
+opener: Ten places, twenty-five years. Continuous learning.
 
 sections:
   - id: pec
@@ -15,18 +15,35 @@ sections:
     when: 1997–2001
     meta: BE Computer Science. Gold medal; silver medal for my thesis on fuzzy image edge detection.
     story: >-
-      My thesis was about finding edges in images that aren't sharp. It turned out to be
-      a lesson about most things — people, problems, careers. Very few edges are clean.
+      From the last candidate to get a seat in Computer Science to topping the class -
+      the journey was of discovering, learning, creating and enjoying. The wonders of
+      programming from "Let us C" to "Donald Knuth", from floppy disks and 256MB RAM
+      systems to the onset of CDs and PC Mag, from the delight of digital image
+      processing and the pride of winning first prizes at numerous technical
+      competitions including at the prestigious IITs, and from the scares of Y2K to the
+      highs of landing your first job - what a roller coaster ride it was!
     thread: { facet: maker, section: photographer }
-
-  - id: ti-adobe
+    image:
+      - pec-hostel
+      - pec-degree
+      - pec-medal
+      - pec-classmates
+      - pec-garden
+  - id: ti
     title: Texas Instruments & Adobe, India
-    when: 2001–2007
-    meta: Engineer → Senior Design Engineer → Computer Scientist. Multi-core simulation at TI; enterprise document security at Adobe.
+    when: 2001–2004
+    meta: Engineer → Senior Design Engineer → Computer Scientist. Multi-core simulation at
+      TI.
+    story: "Promotion came early, but the real lesson was quieter: ownership is doing the
+      unglamorous part well — the migration nobody notices because it caused zero
+      delay."
+    artifacts: []
     image: ti-door
-    story: >-
-      Promotion came early, but the real lesson was quieter: ownership is doing the
-      unglamorous part well — the migration nobody notices because it caused zero delay.
+  - id: adobe
+    title: Adobe Systems, India
+    when: 2004-2007
+    meta: Enterprise document security at Adobe.
+    artifacts: []
 
   - id: iim-calcutta
     title: IIM Calcutta

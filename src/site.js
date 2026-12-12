@@ -423,6 +423,32 @@
   addEventListener('resize', updateTone);
   updateTone();
 
+  // ---- carousels: several photographs in one section ----
+  // Crossfade every --t-dwell while the section holds the middle of the screen; pause on hover, when the tab is
+  // hidden and for reduced motion. Dots and swipes pick a picture. tests/ui.test.mjs guards it.
+  const dwell = cssTime('--t-dwell') || 6500;
+  $$('[data-carousel]').forEach((c) => {
+    const slides = $$('.slide', c), dots = $$('.cdots button', c), sec = c.closest('.sec');
+    let i = 0, timer = 0, hover = false, x0 = null;
+    const go = (n) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => { s.classList.toggle('on', k === i); if (k === i) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
+      dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    const live = () => !reduceMotion && !hover && !document.hidden && (!sec || sec.classList.contains('in-view'));
+    const restart = () => { clearInterval(timer); timer = setInterval(() => { if (live()) go(i + 1); }, dwell); };
+    dots.forEach((d, k) => d.addEventListener('click', () => { go(k); restart(); }));
+    c.addEventListener('mouseenter', () => { hover = true; });
+    c.addEventListener('mouseleave', () => { hover = false; });
+    c.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    c.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); restart(); }
+    });
+    restart();
+  });
+
   // ---- phone hero: the words arrive as you scroll ----
   // On a phone the hero opens with just the headline and subline. As the reader scrolls, the question fades in
   // and the paragraph rises out from behind the white band below, a little faster than the page, while the

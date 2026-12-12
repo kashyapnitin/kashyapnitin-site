@@ -20,8 +20,10 @@ const enc = {
   works: (arts) => csv((arts || []).map((a) => a.work)),
   thread: (t) => (t ? `${t.facet} / ${t.section}` : ''),
   links: (ls) => (ls || []).map((l) => `${l.label} | ${l.url}`).join('\n'),
+  images: (v) => (Array.isArray(v) ? v.join(', ') : v ? String(v) : ''),
 };
 const dec = {
+  images: (s) => { const a = uncsv(s); return a.length === 0 ? null : a.length === 1 ? a[0] : a; },
   text: (s) => (String(s ?? '').trim() === '' ? null : String(s).replace(/\r\n/g, '\n').trim()),
   list: uncsv,
   works: (s) => uncsv(s).map((work) => ({ work })),
@@ -46,7 +48,7 @@ const SECTION_COLS = (timeline) => [
   ['State (written / planned)', '_state', 'text'], ['ID', 'id', 'text'], ['Title', 'title', 'text'],
   ...(timeline ? [['When', 'when', 'text'], ['Meta', 'meta', 'text']] : []),
   ['Story', 'story', 'text'], ['Belief', 'belief', 'text'], ['Tags', 'tags', 'list'],
-  ['Works shown', 'artifacts', 'works'], ['Thread (facet / section)', 'thread', 'thread'], ['Image', 'image', 'text'],
+  ['Works shown', 'artifacts', 'works'], ['Thread (facet / section)', 'thread', 'thread'], ['Image', 'image', 'images'],
 ];
 const WORK_COLS = [
   ['ID (do not change)', 'id', 'text'], ['Title', 'title', 'text'], ['Type', 'type', 'text'], ['Year', 'year', 'text'],

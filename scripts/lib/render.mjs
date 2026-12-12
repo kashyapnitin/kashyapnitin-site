@@ -72,7 +72,15 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const x = 25 + ((f.order * 37 + seed * 23) % 50), y = 20 + ((f.order * 53 + seed * 31) % 55);
     return `<div class="ph" style="--t:${esc(f.tint)};--x:${x}%;--y:${y}%" aria-hidden="true"><span>${esc(f.title.replace(/^The /, '')[0])}</span></div>`;
   };
-  const visual = (f, mediaId, seed) => image(mediaId, 'photo') || placeholder(f, seed);
+  // A section's picture: one photo, or several as a calm carousel (site.js crossfades them while in view).
+  const imageIds = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((id) => mediaById[id]);
+  const pictures = (v, cls) => {
+    const ids = imageIds(v);
+    if (ids.length < 2) return image(ids[0], cls);
+    return `<div class="carousel" data-carousel>${ids.map((id, i) => `<div class="slide${i ? '' : ' on'}"${i ? ' aria-hidden="true"' : ''}>${image(id, cls)}</div>`).join('')}
+    <div class="cdots" role="group" aria-label="Photographs">${ids.map((_, i) => `<button type="button" aria-label="Photograph ${i + 1} of ${ids.length}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div></div>`;
+  };
+  const visual = (f, v, seed) => pictures(v, 'photo') || placeholder(f, seed);
 
   // ---------- shared pieces ----------
   const lensName = (l) => site.lenses[l].name;
@@ -220,13 +228,13 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
     const next = lensFacets[(i + 1) % lensFacets.length];
     const timeline = f.layout === 'timeline';
     const usedWorks = new Set([...(f.pinned || []), ...f.sections.flatMap((s) => (s.artifacts || []).map((a) => a.work))].filter((id) => workById[id]));
-    const secs = f.sections.map((s, n) => `<section class="sec${timeline ? ' tl' : ''}${timeline && image(s.image) ? ' has-photo' : ''}" data-sec="${esc(s.id)}"${single ? '' : ` id="${esc(s.id)}"`}>
+    const secs = f.sections.map((s, n) => `<section class="sec${timeline ? ' tl' : ''}${timeline && imageIds(s.image).length ? ' has-photo' : ''}" data-sec="${esc(s.id)}"${single ? '' : ` id="${esc(s.id)}"`}>
   ${timeline ? '' : `<div class="sec-visual">${visual(f, s.image, n + 1)}</div>`}
   <div class="sec-copy">
     <p class="num">${pad(n + 1)} / ${esc(s.title)}${s.when ? ` <span>${esc(s.when)}</span>` : ''}</p>
     ${s.meta ? `<p class="meta">${fmt(s.meta)}</p>` : ''}
-    ${timeline && image(s.image) ? `<figure class="tl-photo">${image(s.image, 'tl-img')}</figure>` : ''}
-    <p class="story">${fmt(s.story)}</p>
+    ${timeline && imageIds(s.image).length ? `<figure class="tl-photo">${pictures(s.image, 'tl-img')}</figure>` : ''}
+    ${s.story ? `<p class="story">${fmt(s.story)}</p>` : ''}
     ${s.belief ? `<p class="belief">${fmt(s.belief)}</p>` : ''}
     ${s.tags?.length ? `<p class="tags">${s.tags.map(esc).join(' • ')}</p>` : ''}
     ${(s.artifacts?.length || s.thread) ? `<div class="triggers">${artifactLinks(s.artifacts)}${threadLink(s.thread)}</div>` : ''}
