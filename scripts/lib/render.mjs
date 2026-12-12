@@ -251,6 +251,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   <h1>${esc(f.title)}</h1>
   <p class="sub">${esc(f.subtitle)}</p>
   ${f.opener ? `<p class="opener">${fmt(f.opener)}</p>` : ''}
+  ${timeline ? `<nav class="tl-index" aria-label="All the places" style="--rows:${Math.ceil(f.sections.length / 2)}"><ol>${f.sections.map((s, n) => `<li><a href="${href('facet', f.id, s.id)}"><span class="ti-n">${pad(n + 1)}</span><span class="ti-t">${esc(s.title.replace(/,\s*India$/, ''))}</span>${s.when ? `<span class="ti-y">${esc(s.when)}</span>` : ''}</a></li>`).join('')}</ol></nav>` : ''}
   <p class="scroll-hint">Scroll ↓</p>
 </section>
 <div class="secs${timeline ? ' timeline' : ''}" style="--t:${esc(f.tint)}">${secs}</div>

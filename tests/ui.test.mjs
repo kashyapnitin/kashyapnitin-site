@@ -346,3 +346,18 @@ test('desktop: a photo carousel crossfades on its own while in view, and the dot
   assert.equal(await page.$eval(`${c} .cdots button:nth-child(4)`, (b) => b.getAttribute('aria-current')), 'true');
   await page.close();
 });
+
+test('the Forge index lists every place and glides to it', { skip: skip() }, async () => {
+  const page = await open('/facets/forge/', DESKTOP);
+  const n = await page.$$eval('.tl-index li', (l) => l.length);
+  assert.equal(n, await page.$$eval('.secs .sec', (l) => l.length), 'every timeline entry should be in the index');
+  await page.click('.tl-index li:nth-child(4) a');
+  await sleep(350);
+  const id = await page.$eval('.tl-index li:nth-child(4) a', (a) => new URL(a.href).hash.slice(1));
+  const mid = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, id);
+  await sleep(3200);
+  const end = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, id);
+  assert.ok(end < 220 && end > 0, `the entry should end near the top (at ${end}px)`);
+  assert.ok(mid > end + 50, 'the jump should glide, not snap');
+  await page.close();
+});
