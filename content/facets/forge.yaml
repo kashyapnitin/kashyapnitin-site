@@ -38,7 +38,7 @@ sections:
     short: PEC
   - id: ti
     title: Texas Instruments, India
-    when: 2001–2004
+    when: 2001–2003
     meta: Engineer → Senior Design Engineer. Multi-core simulation at TI.
     story: "First real job, first time in Bengaluru. New friends, new colleagues. Lots of
       fun, lots of learning. Working on the first-ever multi-core chip simulators was a
@@ -49,34 +49,41 @@ sections:
     mark: TI
   - id: adobe
     title: Adobe Systems, India
-    when: 2004–2007
+    when: 2003–2007
     meta: Computer Scientist → Senior Computer Scientist. AIX, PHP and enterprise document
       security.
     artifacts: []
-    story: "Promotion came early, but the real lesson was that ownership is doing the
-      unglamorous part well — the migration that caused zero delay. Honed the skills on
-      building teams and guiding them. Also felt curious: what do product managers do?
-      Why do they get to decide what should be done on the product?"
+    story: "A move back North, closer to my family. The work was hard at first: web servers
+      I had never seen, and cryptic languages to learn. Then we took over a key product
+      from the team in Canada, with no delay, and I led a team of four. Also felt
+      curious: what do product managers do? Why do they get to decide what should be
+      done on the product?"
     mark: ADB
 
   - id: iim-calcutta
     title: IIM Calcutta
     when: 2005–2006
-    meta: One-year Executive MBA, alongside full-time engineering.
+    meta: Executive Program in Business Management (EPBM), Long Duration. One year,
+      alongside full-time engineering.
     story: >-
-      The quest to answer that question led me to the executive MBA, where I wrote code
-      by day and learned the language of management by night and at weekends. From how
-      to build something right to defining what to build, and why, in the first place!
+      The quest to answer that question led me to the executive program, where I wrote
+      code by day and learned the language of management by night and at weekends. From
+      how to build something right to defining what to build, and why, in the first
+      place!
     thread: { facet: seeker, section: reader }
     mark: IIMC
 
   - id: isb
     title: Indian School of Business, Hyderabad
     when: 2007–2008
-    meta: MBA, Strategy & Leadership. Dean's List; Torchbearer award.
+    meta: Post Graduate Programme in Management, Strategy & Leadership. Dean's List;
+      Torchbearer award.
     story: >-
-      ISB taught me that ambition is lighter when it's shared. The awards mattered less
-      than the people I was trying hard alongside.
+      A good peer group and lots of late-night case preps. As an engineer you think
+      about how to get something built. Here I began to ask why, and what the
+      second-order effects would be. On placement day I sat through 14 interviews.
+      McKinsey's technology office in London was recruiting from India that year, and
+      made one offer on our campus. That's how London happened.
     mark: ISB
     short: ISB
 
@@ -85,43 +92,57 @@ sections:
     when: 2008–2014
     meta: Senior Engagement Manager, Business Technology Office. 25+ CXO engagements across healthcare, banking and retail.
     story: >-
-      Structure is a kindness. Clear thinking saves everyone else time — and in
-      healthcare, it can change how half a million people are cared for.
+      I landed in London in September 2008 with a young family, in the middle of a
+      financial crash, thankful that the jobs were still there. At 2:30 in the night we
+      would still be in the office, going over recommendations with the partners. Much
+      of the work was in healthcare. There are only so many 14 or 16-hour days you can
+      do, no matter how much you are enjoying it.
     thread: { facet: catalyst, section: systems-changer }
     mark: McK
   - id: google-uk
     title: Google, UK
     when: 2015–2019
-    meta: Product Manager → Senior Product Manager. Google Publisher Tags, Google Go.
-    story: At Google's scale, a small decision touches millions of lives. Scale is a
-      responsibility, not a trophy.
+    meta: Product Manager → Senior Product Manager. Google Publisher Tags, Accelerated
+      Mobile Pages, Google Go.
+    story: What a relief to find that a world exists outside the consultant's life, where
+      you can take time and think. I started with a team of eight in ads that had been
+      working without a product manager. Two years later I moved into Search, to work
+      out why people coming to the internet for the first time were not searching.
     artifacts: []
     thread: { facet: builder, section: product-builder }
     mark: G·UK
   - id: google-in
     title: Google, India
     when: 2019–2023
-    meta: Group Product Manager. Google Read Along, Google Classroom.
+    meta: Group Product Manager. Read Along, Google Classroom.
     artifacts: []
     mark: G·IN
-    story: Read Along made scale personal.
+    story: I could lead the Search teams in India, or join one engineer, Zohair Hyder, and
+      his prototype that listened to children read. I chose the prototype. We launched
+      it in Delhi in March 2019, and a year later, with schools closed, it went out to
+      more than 180 countries. Of all my years at Google, this is the part I enjoyed
+      most.
 
   - id: samagra
     title: Samagra Governance, India
     when: 2023–2024
-    meta: SVP & Head of Product. Bharat Sah'AI'yak; grew the team from 10 to 40+.
+    meta: SVP & Head of Product. Bharat Sah'AI'yak; grew the team from 10 to 40.
     story: >-
-      Government moves at the speed of trust. I learned to build trust first and
-      software second — and to measure progress in years, not sprints.
+      Samagra had come to us at Google, wanting to use Read Along to check children's
+      reading across Uttar Pradesh. I wanted to help governments adopt technology at
+      that scale. Breaking the golden handcuffs of Google was a very difficult decision.
+      Whether it turned out for my good is debatable. I have no doubt that it was the
+      right one.
     mark: SAM
 
   - id: independent
     title: Independent Advisory
     when: 2024–2025
-    meta: "Open-network ecosystem adoption [CONFIRM: ONEST]; AI strategy; workshops that continue today."
+    meta: "ONEST, with EkStep Foundation; AI strategy; workshops that continue today."
     story: >-
-      Working for myself showed me what I actually value when nobody sets the agenda:
-      problems that matter, people I trust, and time to think.
+      A few months on my own, most of it around one question. There are people looking
+      for work, and small businesses nearby looking for people. How do they find each
+      other? The idea was to put both on the map, as blue dots.
     mark: IND
 
   - id: krutrim
@@ -129,8 +150,9 @@ sections:
     when: 2025–2026
     meta: VP of Products. Krutrim Cloud and Kruti, India's first multimodal agentic assistant.
     story: >-
-      Building infrastructure for a nation's AI taught me that conviction and candour
-      must travel together. Big bets need honest reviews.
+      I joined because I believed in the ambition of India building its own AI. I
+      learned a lot about sovereign cloud and AI, and we pushed a lot of boundaries on
+      both the Kruti app and the cloud.
     mark: KRU
 
   - id: imagine
@@ -138,9 +160,11 @@ sections:
     when: May 2026–present
     meta: Director of Product, remote from Hyderabad. The next-generation Foundational Literacy & Numeracy platform.
     story: >-
-      Full circle: back to children learning to read — now in the remotest parts of
-      Africa, at a scale and difficulty I couldn't have taken on twenty years ago.
-      Everything before was preparation.
+      A manager from one of our partners once came along on a Read Along field trip.
+      Years later he was at Imagine, and got in touch. They have been at the same
+      problem for ten years, and have thought through everything around it: the tablets,
+      the solar charging, the training of teachers. I have already visited schools in
+      Malawi and Tanzania.
     thread: { facet: catalyst, section: public-good-technologist }
     mark: IW
 

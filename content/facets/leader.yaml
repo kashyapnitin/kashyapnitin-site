@@ -1,16 +1,51 @@
 id: leader
 lens: craft
 order: 3
-status: writing
+status: published
 title: The Leader
 subtitle: Growing people who grow things.
 tint: "#3f4a86"
 image: null
-opener: null
-sections: []
+opener: I enjoy solving problems, picking up new challenges and bringing the best out of
+  people.
+sections:
+  - id: org-builder
+    title: Org Builder
+    story: "Samagra was my first truly senior leadership role. There were 10 to 12 projects
+      running with state governments, and a small tech team that loved to experiment. We
+      grew it from 10 to 40: product managers who knew each project in detail, engineers
+      on the core platform, and people who made sure governments could take the
+      technology over and maintain it. It is a tough environment, and a lot of my time
+      went into training, and helping younger colleagues with their resilience."
+    belief: Help people think better, and think together.
+    tags: [Supportive, Systematic]
+    artifacts:
+      - work: bharat-sahaiyak
+    thread: {facet: listener, section: confidant}
+  - id: director
+    title: Director
+    story: A big team had spent more than a year building something, and the discussion
+      turned to whether it should be kept or wound down. I didn't engage that much. I
+      let some of the more senior people take the decision. It was wound down, and maybe
+      the outcome would not have changed. But in hindsight I should have taken more
+      ownership and pushed for it harder.
+    belief: Stand for what you believe in, and make sure every side is fully heard before a
+      decision is made.
+    tags: [Honest, Reflective]
+    artifacts: []
+    thread: {facet: shadow, section: complicated}
+  - id: mentor
+    title: Mentor
+    story: "On every project at Google there were junior product managers I hired who went
+      on to do very well, in India and in the UK. People from Samagra still get in touch
+      after they have moved on, to talk about what to do next. I had people like that
+      too: two managers in my first job in Bengaluru, one in London who brought me into
+      Search, another on Read Along. It has been one of the most enjoyable parts of all
+      these years."
+    belief: Don't be afraid to ask and seek guidance, no matter how big or small the task.
+    tags: [Generous, Grateful]
+    artifacts: []
+    thread: {facet: listener, section: confidant}
 # Planned sections — threads may point at these before they are written.
-planned:
-  - { id: org-builder, title: "Org Builder" }
-  - { id: director, title: "Director" }
-  - { id: mentor, title: "Mentor" }
-pinned: []
+planned: []
+pinned: [bharat-sahaiyak, code-for-govtech]

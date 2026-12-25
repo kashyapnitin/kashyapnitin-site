@@ -1,16 +1,51 @@
 id: ideator
 lens: craft
 order: 2
-status: writing
+status: published
 title: The Ideator
 subtitle: How I think, before I build.
 tint: "#5d6b7a"
 image: null
-opener: null
-sections: []
+opener: Why build it, what to build, and what happens next.
+sections:
+  - id: researcher
+    title: Researcher
+    story: Was Read Along really helping? To find out, we ran a pilot across 200 villages in
+      Uttar Pradesh. Test the children's reading, give some of them the app, and test
+      everyone again after three months. I went to Unnao several times while it was
+      running. Of the children with the app, 64% improved their reading level, against
+      40% of those without. A long way from my college thesis, which was about teaching
+      a computer to find the edges in a picture.
+    belief: Experiment, measure, learn, change, repeat.
+    tags: [Curious, Rigorous]
+    artifacts:
+      - work: read-along
+      - work: pec-thesis
+    thread: {facet: maker, section: photographer}
+  - id: strategist
+    title: Strategist
+    story: My first McKinsey project was for a UK public organisation, with a lot of
+      technology that needed simplifying. There were many senior partners on it, and I
+      was one of the most junior. In one meeting we were talking through how it all
+      fitted together, and without anybody prompting I got up and started drawing it on
+      the whiteboard. What could be combined? What could be merged? The most senior
+      partner told me later how much he appreciated it.
+    belief: Turn the conversation into something concrete.
+    tags: [Clear, Confident]
+    artifacts: []
+    thread: {facet: maker, section: painter}
+  - id: questioner
+    title: Questioner
+    story: At Adobe our product manager sat in the US, so we would meet on late-night calls,
+      and I would find myself asking what should be done next. When I had an opinion I
+      shared it. Why do product managers get to decide? That question took me to IIM
+      Calcutta and then ISB. Google came to campus, and out of 50 or so of us I was in
+      the last two. I didn't get it. Seven years later I joined Google as a product
+      manager.
+    belief: Start with the question. Live the problem.
+    tags: [Curious, Stubborn]
+    artifacts: []
+    thread: {facet: seeker, section: reader}
 # Planned sections — threads may point at these before they are written.
-planned:
-  - { id: researcher, title: "Researcher" }
-  - { id: strategist, title: "Strategist" }
-  - { id: questioner, title: "Questioner" }
-pinned: []
+planned: []
+pinned: [read-along, pec-thesis, ti-papers]

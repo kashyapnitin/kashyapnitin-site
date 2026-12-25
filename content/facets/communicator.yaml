@@ -1,16 +1,47 @@
 id: communicator
 lens: craft
 order: 5
-status: writing
+status: published
 title: The Communicator
 subtitle: Ideas, carried to other minds.
 tint: "#2f5fa8"
 image: null
-opener: null
-sections: []
+opener: Don't just explore. Also reflect, absorb and share.
+sections:
+  - id: speaker
+    title: Speaker
+    story: Backstage at Google for India, a girl of about nine was getting ready to show our
+      reading app live. I asked her what she wanted to become. "I want to be a
+      billionaire," she said. Nine years old! It was amazing to hear. I have been on
+      other stages too, including one in Nigeria to launch Read Along there, and I have
+      a talk about building for people who are new to the internet. Hers is the line I
+      distinctly remember.
+    belief: The aspirations of those with less are not any less.
+    tags: [Warm, Curious]
+    artifacts:
+      - work: google-for-india-keynotes
+      - work: new-internet-users-talk
+    thread: {facet: seeker, section: philosopher}
+  - id: writer
+    title: Writer
+    story: The head of HR at Texas Instruments wanted young people with ideas to start a
+      quarterly magazine. A few friends and I joined in, and *Tinamite* was born. Adobe
+      had one too, called *Esc*. Then in 2014 I came home from 24 hours in the Lake
+      District, hardly able to climb down ten stairs, and the next morning the first
+      thing I did was scribble down what I had learnt. That became an article.
+    belief: We consume everything and digest nothing. Writing it down helps me absorb it.
+    tags: [Reflective, Playful]
+    artifacts:
+      - work: bolo-launch-post
+      - work: literacy-day-post
+    thread: {facet: traveller, section: endurance-and-play}
 # Planned sections — threads may point at these before they are written.
 planned:
-  - { id: speaker, title: "Speaker" }
   - { id: teacher, title: "Teacher" }
-  - { id: writer, title: "Writer" }
-pinned: []
+pinned:
+  [
+    new-internet-users-talk,
+    google-for-india-keynotes,
+    bolo-launch-post,
+    literacy-day-post
+  ]

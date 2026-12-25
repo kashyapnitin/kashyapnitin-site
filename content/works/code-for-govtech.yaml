@@ -1,0 +1,13 @@
+id: code-for-govtech
+title: Code for GovTech
+type: project
+year: 2023
+description: A programme that gets students and young professionals working on
+  open-source projects for government.
+role: Scaled the programme Samagra had started, from about 20 participants to about 200
+  in a year.
+facets: [catalyst, leader]
+status: archived
+links:
+  - label: Code for GovTech on GitHub
+    url: https://github.com/Code4GovTech/C4GT/wiki
