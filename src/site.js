@@ -102,6 +102,7 @@
         li.hidden = !ok;
         if (ok) shown++;
       });
+      $$('.wgroup', scope).forEach((g) => { g.hidden = !$('.wlist li:not([hidden])', g); });
       $('.empty', scope).hidden = shown > 0;
     };
     $$('[data-filter-group]', scope).forEach((g) => {

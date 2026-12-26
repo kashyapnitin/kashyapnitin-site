@@ -14,7 +14,7 @@ const warn = (file, msg) => warnings.push({ file, msg });
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const WORK_TYPES = ['product', 'project', 'game', 'paper', 'talk', 'essay', 'photos', 'painting', 'book', 'film'];
+const WORK_TYPES = ['product', 'project', 'game', 'edugame', 'paper', 'talk', 'essay', 'photos', 'painting', 'book', 'film'];
 const WORK_STATUS = ['live', 'archived', 'in-progress'];
 // Governance rule 3: sections are roles, never self-applied virtues.
 const VIRTUES = ['honest', 'fair', 'patient', 'driven', 'self-assured', 'energetic', 'thoughtful', 'caring', 'considerate',
@@ -111,6 +111,7 @@ for (const w of c.works) {
   for (const id of w.facets) if (!facetIds.has(id)) err(F, `tagged with unknown facet "${id}"`);
   if (!w.facets.length) warn(F, 'not tagged to any facet');
   for (const l of w.links) if (!/^https:\/\//.test(l.url || '')) err(F, `link "${l.label}" must be an https URL`);
+  if (w.play && !fs.existsSync(path.join(ROOT, 'public/play', String(w.play), 'index.html'))) err(F, `play points to public/play/${w.play}/, which has no index.html`);
   if (w.cover && !mediaIds.has(w.cover)) err(F, `cover "${w.cover}" not in media library`);
   scanTodos(F, w.title, w.description);
 }

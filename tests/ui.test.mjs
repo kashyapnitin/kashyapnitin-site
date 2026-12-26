@@ -431,3 +431,24 @@ test('phone: every Forge index entry stays on one line', { skip: skip() }, async
     await page.close();
   }
 });
+
+test('Works has an Edugames section whose game opens and runs from this site alone', { skip: skip() }, async () => {
+  const page = await open('/works/', DESKTOP);
+  assert.equal(await page.$eval('.wgroup h2', (h) => h.textContent), 'Edugames');
+  const visible = () => page.$$eval('.wlist li:not([hidden])', (l) => l.map((x) => x.dataset.type));
+  await page.click('[data-filter-group="type"] [data-value="edugame"]');
+  assert.deepEqual([...new Set(await visible())], ['edugame']);
+  await page.click('[data-filter-group="type"] [data-value="paper"]');
+  assert.equal(await page.$eval('.wgroup', (g) => g.hidden), true, 'the section hides when nothing in it matches');
+  await page.click('[data-filter-group="type"] [data-value="all"]');
+
+  const outside = [], errors = [];
+  page.on('request', (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(base)) outside.push(r.url()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  const [res] = await Promise.all([page.waitForNavigation(), page.click('.wgroup a.play')]);
+  assert.equal(res.status(), 200);
+  await page.waitForSelector('#view canvas');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(outside, [], 'the game must not load anything from other sites');
+  await page.close();
+});

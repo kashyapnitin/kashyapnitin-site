@@ -1,0 +1,12 @@
+id: canal-dash
+title: "Canal Dash"
+type: edugame
+year: 2026
+description: "A mental-maths endless runner for ages 8 and up. Ride the canal, jump the
+  logs, and solve quick sums to win rockets, magnets and big waves."
+role: null
+facets: [builder]
+status: live
+cover: null
+play: canal-dash    # folder under public/play/ that holds the game
+links: []

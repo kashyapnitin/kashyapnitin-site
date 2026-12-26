@@ -16,7 +16,7 @@ export const fmt = (s) =>
     .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
 const TYPE_LABEL = {
-  product: 'Product', project: 'Project', game: 'Game', paper: 'Paper', talk: 'Talk',
+  product: 'Product', project: 'Project', game: 'Game', edugame: 'Edugame', paper: 'Paper', talk: 'Talk',
   essay: 'Essay', photos: 'Photo series', painting: 'Painting', book: 'Book', film: 'Film',
 };
 const STATUS_LABEL = { live: 'Live', archived: 'Archived', 'in-progress': 'In progress' };
@@ -49,6 +49,9 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
       facet: `${base}facets/${id}/${sec ? '#' + sec : ''}`, work: `${base}works/${id}/`, note: `${base}notes/${id}/`,
     }[kind];
   };
+
+  // A game hosted on the site itself: public/play/<folder>/. The one-file preview can't hold it, so it links to the live page.
+  const playHref = (w) => `${single ? `https://${site.domain}/` : base}play/${w.play}/`;
 
   // ---------- images ----------
   // focus "x,y" (percent) keeps the face in frame wherever the picture is cropped
@@ -180,7 +183,7 @@ export function createRenderer(content, { mode = 'pages', drafts = false } = {})
   };
 
   const landing = (lens) => {
-    const latestWork = works.find((w) => w.status !== 'archived') || works[0];
+    const latestWork = works.find((w) => w.status !== 'archived' && w.type !== 'edugame') || works[0];
     const latestNote = notes[0];
     const e = now.entries[0];
     return `<div class="first">
@@ -285,6 +288,7 @@ ${single ? '' : [...usedWorks].map((id) => workTemplate(workById[id])).join('')}
   ${image(w.cover, 'cover')}
   <p class="lede">${fmt(w.description)}</p>
   ${w.role ? `<p><b>My role.</b> ${fmt(w.role)}</p>` : ''}
+  ${w.play ? `<p><a class="play" href="${esc(playHref(w))}">Play ${esc(w.title)} →</a></p>` : ''}
   ${w.links.length ? `<ul class="wlinks">${w.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.label)}</a></li>`).join('')}</ul>` : ''}
   ${fl.length ? `<p class="small">Facets: ${fl.map((f) => (published(f) ? `<a href="${href('facet', f.id)}">${esc(f.title)}</a>` : esc(f.title))).join(', ')}</p>` : ''}
   ${inDrawer ? `<p class="small"><a href="${href('work', w.id)}">Open as its own page →</a></p>` : `<p class="small"><a href="${href('works')}">← All works</a></p>`}
@@ -294,16 +298,21 @@ ${single ? '' : [...usedWorks].map((id) => workTemplate(workById[id])).join('')}
   const worksView = () => {
     const types = [...new Set(works.map((w) => w.type))];
     const lensOf = (w) => [...new Set(w.facets.map((id) => facetById[id]?.lens).filter(Boolean))].join(' ');
+    const list = (ws) => `<ol class="wlist">${ws.map((w) => `<li data-type="${esc(w.type)}" data-lens="${esc(lensOf(w))}">
+    <span class="yr">${esc(w.year)}</span>
+    <a href="${href('work', w.id)}"><b>${esc(w.title)}</b><span>${fmt(w.description)}</span></a>
+    ${w.play ? `<a class="play" href="${esc(playHref(w))}" aria-label="Play ${esc(w.title)}">Play →</a>` : `<span class="ty">${esc(TYPE_LABEL[w.type] || w.type)}</span>`}</li>`).join('')}</ol>`;
+    // Edugames have their own section below the main list
+    const edugames = works.filter((w) => w.type === 'edugame');
     return `<section class="band page-head"><h1>Works</h1><p class="sub">Everything I've made or published — products, papers, talks, pictures.</p></section>
 <section class="band works">
   <div class="filters">
     <div data-filter-group="type"><button aria-pressed="true" data-value="all">All</button>${types.map((t) => `<button aria-pressed="false" data-value="${esc(t)}">${esc(TYPE_LABEL[t] || t)}</button>`).join('')}</div>
     <div data-filter-group="lens"><button aria-pressed="true" data-value="all">Both lenses</button><button aria-pressed="false" data-value="craft">Craft</button><button aria-pressed="false" data-value="self">Self</button></div>
   </div>
-  <ol class="wlist">${works.map((w) => `<li data-type="${esc(w.type)}" data-lens="${esc(lensOf(w))}">
-    <span class="yr">${esc(w.year)}</span>
-    <a href="${href('work', w.id)}"><b>${esc(w.title)}</b><span>${fmt(w.description)}</span></a>
-    <span class="ty">${esc(TYPE_LABEL[w.type] || w.type)}</span></li>`).join('')}</ol>
+  ${list(works.filter((w) => w.type !== 'edugame'))}
+  ${edugames.length ? `<div class="wgroup"><h2 id="edugames">Edugames</h2><p class="sub">Small games that make practice feel like play.</p>
+  ${list(edugames)}</div>` : ''}
   <p class="empty" hidden>Nothing here yet for that filter.</p>
 </section>`;
   };

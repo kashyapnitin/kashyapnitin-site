@@ -26,8 +26,9 @@ for (const f of htmlFiles) {
     const [p, hash] = url.split('#');
     let target = f;
     if (p) {
-      if (!p.startsWith(base)) { broken.push(`${rel(f)} → ${url} (outside base ${base})`); continue; }
-      const local = path.join(dist, p.slice(base.length));
+      const relative = !p.startsWith('/');   // hosted games use relative links
+      if (!relative && !p.startsWith(base)) { broken.push(`${rel(f)} → ${url} (outside base ${base})`); continue; }
+      const local = relative ? path.join(path.dirname(f), p) : path.join(dist, p.slice(base.length));
       target = fs.existsSync(local) && fs.statSync(local).isDirectory() ? path.join(local, 'index.html') : local;
       if (!fs.existsSync(target)) { broken.push(`${rel(f)} → ${url} (no such page)`); continue; }
     }
