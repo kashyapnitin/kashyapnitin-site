@@ -12,6 +12,7 @@ when Nitin sends a message. **Content lives in structured files; code is rarely 
 | A facet (tile) or one of its sections | `content/facets/<id>.yaml` |
 | A product, paper, talk, game, photo series… | `content/works/<id>.yaml` (one file per work) |
 | A game playable on the site | a work with `type: edugame` and `play: <folder>`; the game's files go in `public/play/<folder>/` (self-contained, relative links, nothing loaded from other sites; the one exception is a cookie-free visit counter that sends totals only). `index.html` there is a compressed build: the readable source is kept outside this public repository, so never edit it by hand or commit the source here |
+| A game that lives elsewhere (its own site or an app store) | a work with `type: edugame`, a `cover:` picture and no `play:`; the shelf's button opens the first link, using that link's label |
 | A journal entry | `content/notes/YYYY-MM-DD-<slug>.md` (front matter + Markdown) |
 | What Nitin is doing this season | `content/now.yaml` — add a NEW entry on top; never delete old ones |
 | A photograph | `npm run media -- add …` (never hand-copy images into `public/`) |

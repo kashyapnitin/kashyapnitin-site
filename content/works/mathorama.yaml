@@ -1,0 +1,12 @@
+id: mathorama
+title: Mathorama
+type: edugame
+year: 2026
+description: Quick mental maths among the stars, a few minutes a day. For children,
+  teens and adults, on Android.
+facets: [ideator, builder]
+status: live
+cover: mathorama
+links:
+  - label: Get it on Google Play
+    url: https://play.google.com/store/apps/details?id=com.kashyapnitin.mathorama

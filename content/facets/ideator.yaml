@@ -47,5 +47,6 @@ sections:
     artifacts: []
     thread: {facet: seeker, section: reader}
 # Planned sections — threads may point at these before they are written.
-planned: []
-pinned: [read-along, pec-thesis, ti-papers]
+planned:
+  - {id: tinkerer, title: Tinkerer}
+pinned: [knowknow, i-spy, read-along, pec-thesis]

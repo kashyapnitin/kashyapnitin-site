@@ -1,0 +1,11 @@
+id: knowknow
+title: KnowKnow
+type: product
+year: 2026
+description: The day's news, rewritten for children aged 6 to 16, with a quiz after each story.
+facets: [ideator, builder]
+status: live
+cover: knowknow
+links:
+  - label: Read today's stories
+    url: https://knowknow.news

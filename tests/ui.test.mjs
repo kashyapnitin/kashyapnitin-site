@@ -441,6 +441,8 @@ test('Works has an Edugames section whose game opens and runs from this site alo
   await page.goto(base + '/works/', { waitUntil: 'networkidle0' });
   assert.equal(await page.$eval('.wgroup h2', (h) => h.textContent), 'Edugames');
   const visible = () => page.$$eval('.wlist li:not([hidden])', (l) => l.map((x) => x.dataset.type));
+  const cards = await page.$$eval('.shelf li', (l) => l.map((x) => ({ pic: !!x.querySelector('img.shot'), alt: x.querySelector('img.shot')?.alt.length > 8, go: x.querySelector('a.play')?.href })));
+  assert.ok(cards.length >= 3 && cards.every((c) => c.pic && c.alt && c.go), 'every game on the shelf has a picture and a way to play');
   await page.click('[data-filter-group="type"] [data-value="edugame"]');
   assert.deepEqual([...new Set(await visible())], ['edugame']);
   await page.click('[data-filter-group="type"] [data-value="paper"]');

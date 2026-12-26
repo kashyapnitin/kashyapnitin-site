@@ -139,3 +139,49 @@
     - 2400
   width: 1932
   height: 2576
+- id: canal-dash
+  alt: "Canal Dash: an otter in a yellow life jacket surfs down a canal between
+    colourful houses and palm trees"
+  credit: Nitin Kashyap
+  original: canal-dash.jpg
+  focus: 50,60
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1200
+  height: 800
+- id: i-spy
+  alt: "I Spy: a cartoon farm full of animals and objects to find, from a tractor
+    to a duck on a stream"
+  credit: Nitin Kashyap
+  original: i-spy.jpg
+  focus: 50,50
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1500
+  height: 1001
+- id: mathorama
+  alt: "Mathorama: the name in blue neon among stars and maths symbols"
+  credit: Nitin Kashyap
+  original: mathorama.jpg
+  focus: 50,50
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1500
+  height: 1001
+- id: knowknow
+  alt: KnowKnow's mascot, a small smiling robot, waving and holding a newspaper
+  credit: Nitin Kashyap
+  original: knowknow.jpg
+  focus: 45,50
+  widths:
+    - 600
+    - 1200
+    - 2400
+  width: 1500
+  height: 1000

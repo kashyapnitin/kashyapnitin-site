@@ -302,8 +302,14 @@ ${single ? '' : [...usedWorks].map((id) => workTemplate(workById[id])).join('')}
     <span class="yr">${esc(w.year)}</span>
     <a href="${href('work', w.id)}"><b>${esc(w.title)}</b><span>${fmt(w.description)}</span></a>
     ${w.play ? `<a class="play" href="${esc(playHref(w))}" aria-label="Play ${esc(w.title)}">Play →</a>` : `<span class="ty">${esc(TYPE_LABEL[w.type] || w.type)}</span>`}</li>`).join('')}</ol>`;
-    // Edugames have their own section below the main list
-    const edugames = works.filter((w) => w.type === 'edugame');
+    // Edugames have their own shelf below the main list: a picture, a line and a way to play. A game hosted here opens
+    // in place; any other opens its first link in a new tab, with that link's label on the button.
+    const edugames = works.filter((w) => w.type === 'edugame').sort((a, b) => !!b.play - !!a.play);
+    const playButton = (w) => (w.play ? `<a class="play" href="${esc(playHref(w))}" aria-label="Play ${esc(w.title)}">Play →</a>`
+      : w.links[0] ? `<a class="play" href="${esc(w.links[0].url)}" target="_blank" rel="noopener">${esc(w.links[0].label)} ↗</a>` : '');
+    const shelf = (ws) => `<ol class="wlist shelf">${ws.map((w) => `<li data-type="${esc(w.type)}" data-lens="${esc(lensOf(w))}">
+    <a href="${href('work', w.id)}">${image(w.cover, 'shot')}<b>${esc(w.title)}</b><span>${fmt(w.description)}</span></a>
+    ${playButton(w)}</li>`).join('')}</ol>`;
     return `<section class="band page-head"><h1>Works</h1><p class="sub">Everything I've made or published — products, papers, talks, pictures.</p></section>
 <section class="band works">
   <div class="filters">
@@ -312,7 +318,7 @@ ${single ? '' : [...usedWorks].map((id) => workTemplate(workById[id])).join('')}
   </div>
   ${list(works.filter((w) => w.type !== 'edugame'))}
   ${edugames.length ? `<div class="wgroup"><h2 id="edugames">Edugames</h2><p class="sub">Small games that make practice feel like play.</p>
-  ${list(edugames)}</div>` : ''}
+  ${shelf(edugames)}</div>` : ''}
   <p class="empty" hidden>Nothing here yet for that filter.</p>
 </section>`;
   };
