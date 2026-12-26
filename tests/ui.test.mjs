@@ -432,8 +432,13 @@ test('phone: every Forge index entry stays on one line', { skip: skip() }, async
   }
 });
 
-test('Works has an Edugames section whose game opens and runs from this site alone', { skip: skip() }, async () => {
-  const page = await open('/works/', DESKTOP);
+test('Works has an Edugames section whose game opens and runs from this site alone', { skip: skip() }, async (t) => {
+  // the game draws in 3D; CI machines have no graphics card, so this test's browser draws in software
+  const browser3d = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  t.after(() => browser3d.close());
+  const page = await browser3d.newPage();
+  await page.setViewport(DESKTOP);
+  await page.goto(base + '/works/', { waitUntil: 'networkidle0' });
   assert.equal(await page.$eval('.wgroup h2', (h) => h.textContent), 'Edugames');
   const visible = () => page.$$eval('.wlist li:not([hidden])', (l) => l.map((x) => x.dataset.type));
   await page.click('[data-filter-group="type"] [data-value="edugame"]');
