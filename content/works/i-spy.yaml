@@ -4,7 +4,7 @@ type: edugame
 year: 2026
 description: Find the hidden objects in five busy scenes, and hear their names in 18
   languages. For ages 2 to 6.
-role: Designed and built it, with help from Cursor, Claude and Gemini.
+role: Designed and built it, with help from Claude, Cursor and Gemini.
 facets: [ideator, builder]
 status: live
 cover: i-spy

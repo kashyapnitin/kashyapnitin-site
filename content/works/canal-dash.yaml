@@ -4,7 +4,7 @@ type: edugame
 year: 2026
 description: "A mental-maths endless runner for ages 8 and up. Ride the canal, jump the
   logs, and solve quick sums to win rockets, magnets and big waves."
-role: null
+role: Designed and built it, with help from Claude, Cursor and Gemini.
 facets: [builder, ideator]
 status: live
 cover: canal-dash
