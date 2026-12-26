@@ -48,21 +48,23 @@ sections:
     thread: {facet: seeker, section: reader}
   - id: tinkerer
     title: Tinkerer
-    story: I've always had so many ideas for making learning more interesting for children.
-      With the coming of AI, I started building them, designing and making each one with
-      the help of Claude, Cursor and Gemini. I Spy is a set of busy scenes full of
-      things to find, for the very young. Canal Dash and Mathorama turn mental maths
-      into play. KnowKnow tells children the day's news.
+    story: When my elder daughter was young, we would spend hours with a book full of busy
+      scenes. I would say "I spy", and she would look and point. I thought it could help
+      young children everywhere, especially in languages that may not have those books.
+      With AI, I could build it. I have coded in the past, but now the turnaround is so
+      quick that it's addictive. Canal Dash, Mathorama and KnowKnow came about the same
+      way.
     belief: How to make learning fun, how to make it accessible, how to make practice easier.
     tags: [Playful, Curious]
     artifacts:
-      - work: knowknow
       - work: i-spy
+      - work: knowknow
     image:
       - i-spy
       - canal-dash
       - mathorama
       - knowknow
+    thread: {facet: anchor, section: father}
 # Planned sections — threads may point at these before they are written.
 planned: []
 pinned: [knowknow, i-spy, read-along, pec-thesis]
